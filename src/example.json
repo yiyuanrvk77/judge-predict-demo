@@ -6,12 +6,12 @@
   "scenario": "活动规则核验",
   "project": {
     "id": "DEMO-P01",
-    "name": "星桥演示项目（虚构）",
-    "subject": "星桥商店",
+    "name": "示例项目 01",
+    "subject": "主体甲",
     "topic_id": "DEMO-T01",
     "topic_name": "演示活动截止时间",
     "rights_holder": "演示用主体",
-    "source": "模拟项目驾驶舱记录"
+    "source": "虚构项目记录"
   },
   "task": {
     "id": "DEMO-A01",
@@ -24,8 +24,8 @@
     "source": "模拟分析任务台记录"
   },
   "content": {
-    "platform": "演示社区",
-    "title": "星桥商店活动时间讨论（虚构样例）",
+    "platform": "平台甲",
+    "title": "主体甲活动时间讨论（虚构样例）",
     "url": "https://example.org/judge-demo/activity",
     "author": "演示用户甲",
     "topic_id": "DEMO-T01",
@@ -38,7 +38,7 @@
     "assets": [
       {
         "id":"post", "version":"article-v1", "available_at":"2026-12-01T09:30:00+08:00",
-        "status":"done", "text":"星桥商店活动今天结束。"
+        "status":"done", "text":"主体甲活动今天结束。"
       },
       {
         "id":"terms", "version":"terms-v1", "available_at":"2026-12-01T09:35:00+08:00",
@@ -49,8 +49,8 @@
   "claims": [
     {
       "id":"C1", "version":"claims-v1", "available_at":"2026-12-01T09:56:00+08:00",
-      "speaker":"演示用户甲", "target":"星桥商店", "stance":"assertion",
-      "anchor": {"asset_id":"post","asset_version":"article-v1","start_cp":0,"end_cp":11,"quote":"星桥商店活动今天结束。"}
+      "speaker":"演示用户甲", "target":"主体甲", "stance":"assertion",
+      "anchor": {"asset_id":"post","asset_version":"article-v1","start_cp":0,"end_cp":10,"quote":"主体甲活动今天结束。"}
     }
   ],
   "general_candidates": [
@@ -77,6 +77,6 @@
   },
   "calibration": {
     "version":"demo-params-v1","published_at":"2026-11-29T10:00:00+08:00",
-    "rows":[{"platform":"演示社区","grade":"中","window_days":7,"scenario":null,"k":9,"n":20,"base":0.3,"m":10}]
+    "rows":[{"platform":"平台甲","grade":"中","window_days":7,"scenario":null,"k":9,"n":20,"base":0.3,"m":10}]
   }
 }

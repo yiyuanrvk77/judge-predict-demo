@@ -227,7 +227,7 @@
     }finally{if(token===runToken){running=false;updateButtons()}}
   };
   switchMode("raw");
-  for(const [buttonId,index,label] of [["sampleA",0,"星桥活动期限"],["sampleB",cases.findIndex(x=>x.kind==="采集任务"),"视频采集任务"]]){
+  for(const [buttonId,index,label] of [["sampleA",0,"活动期限案例"],["sampleB",cases.findIndex(x=>x.kind==="采集任务"),"视频采集任务"]]){
     const sample=byId(buttonId);sample.textContent=label;sample.onclick=()=>setSample(index);
   }
   byId("copy").onclick=async()=>{if(!current)return;const output=JSON.stringify(current,null,2);try{await navigator.clipboard.writeText(output);byId("copyMsg").textContent="已复制当前结果 JSON。"}catch{modal("结果 JSON");const pre=el("textarea");pre.className="jsonText";pre.readOnly=true;pre.value=output;dialogBody.append(pre);pre.select();note(dialogBody,"按 Ctrl+C 复制所选内容。")}};

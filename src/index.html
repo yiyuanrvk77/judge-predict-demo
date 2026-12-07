@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>下架率预测 · 本地驾驶舱</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="details.css"><link rel="stylesheet" href="flow-view.css"></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>下架概率研判</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="details.css"><link rel="stylesheet" href="flow-view.css"></head>
 <body>
-<header class="bar"><button class="brand" data-action="home"><b>DP</b> 研判工作台</button><nav aria-label="驾驶舱"><button data-action="home" class="active">下架率预测</button><button data-action="projects">项目看板</button><button data-action="tasks">分析任务</button></nav><span class="local">虚构数据演示</span></header>
+<header class="bar"><nav aria-label="主导航"><button data-action="home" class="active">下架率预测</button><button data-action="projects">项目看板</button><button data-action="tasks">分析任务</button></nav><span class="local">虚构数据演示</span></header>
 <main><div class="tools"><button data-action="import">导入数据</button><button data-action="batch">批量</button></div>
 <section id="landing" class="center">
-<div class="hero"><div class="mark" aria-hidden="true"><svg viewBox="0 0 36 36"><path d="M6 25a13 13 0 1 1 24 0M18 19l6-7"/><circle cx="18" cy="19" r="1.5"/></svg></div><h1>下架率预测</h1><p id="lead">一次提取主张，分别核验通用与专项规则</p></div>
+<div class="hero"><h1>下架率预测</h1><p id="lead">一次提取主张，分别核验通用与专项规则</p></div>
 <div class="modeBar" role="group" aria-label="分析方式"><button id="rawMode" aria-pressed="true">流程研判</button><button id="linkMode" aria-pressed="false">链接回放</button></div>
 <form id="form">
 <div id="rawForm" class="panel rawForm"><div class="rawHead"><label for="rawBody">待研判原文</label><button type="button" class="textButton" id="fillFlow">填入流程示例</button></div>
 <textarea rows="3" id="rawBody" maxlength="40000" placeholder="粘贴正文，或填入示例查看两路如何核验同一句话"></textarea>
-<div class="rawGrid rawBasics"><label>保护主体<input id="rawSubject" maxlength="120" placeholder="文中要核对的对象" list="subjectList"><datalist id="subjectList"><option>云棠书房</option><option>松屿剧社</option><option>星桥商店</option></datalist></label><label>项目规则<select id="rawTopic"><option value="general">通用规则</option><option value="activity">活动期限 · 演示专项</option></select></label><label>发布来源<select id="rawSource"><option value="unknown">尚未核验</option><option value="ordinary">普通来源（手工确认）</option><option value="restricted">权威媒体或处置受限</option></select></label></div>
+<div class="rawGrid rawBasics"><label>保护主体<input id="rawSubject" maxlength="120" placeholder="文中要核对的对象" list="subjectList"><datalist id="subjectList"><option>主体甲</option><option>主体乙</option><option>主体丙</option></datalist></label><label>项目规则<select id="rawTopic"><option value="general">通用规则</option><option value="activity">活动期限 · 演示专项</option></select></label><label>发布来源<select id="rawSource"><option value="unknown">尚未核验</option><option value="ordinary">普通来源（手工确认）</option><option value="restricted">权威媒体或处置受限</option></select></label></div>
 <label>核验材料<textarea rows="2" id="rawEvidence" maxlength="20000" placeholder="粘贴可与主张比对的活动条款或澄清原文"></textarea></label>
 <details id="rawMore"><summary>来源、标题与观察窗</summary><div class="rawGrid">
 <label>原文链接（选填）<input id="rawUrl" autocomplete="off"></label><label>发布平台<input id="rawPlatform" placeholder="原帖平台"></label>

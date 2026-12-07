@@ -4,10 +4,10 @@
   "use strict";
 
   const example = Object.freeze({
-    url: "https://example.org/judge-demo/activity", title: "星桥商店活动时间讨论（虚构样例）",
-    body: "星桥商店本次活动于2026年12月1日结束。\n读者问：“星桥商店本次活动于2026年12月1日结束吗？”\n我觉得星桥商店本次活动很有意思。",
-    subject: "星桥商店", author: "演示用户甲", platform: "演示社区", source: "ordinary",
-    context: "星桥商店本次活动截至2026年12月3日。", windowDays: 7, topic: "activity",
+    url: "https://example.org/judge-demo/activity", title: "主体甲活动时间讨论（虚构样例）",
+    body: "主体甲本次活动于2026年12月1日结束。\n读者问：“主体甲本次活动于2026年12月1日结束吗？”\n我觉得主体甲本次活动很有意思。",
+    subject: "主体甲", author: "演示用户甲", platform: "平台甲", source: "ordinary",
+    context: "主体甲本次活动截至2026年12月3日。", windowDays: 7, topic: "activity",
     transcript: "", ocr: "", referenceFiles: Object.freeze([])
   });
   const assetNames = {title:"标题", body:"正文", transcript:"ASR 转写", ocr:"OCR 文字", terms:"投前参考材料"};
@@ -111,7 +111,7 @@
     // statement and its reference, including when they use different notation.
     function deadline(value) {
       const sentence=value.trim().replace(/[ \t\u3000]/gu,"").replace(/[。.！!]$/u,"");
-      const prefix=/^星桥商店(?:的)?(?:本次|本期|此次|这次)活动/u.exec(sentence);
+      const prefix=/^主体甲(?:的)?(?:本次|本期|此次|这次)活动/u.exec(sentence);
       if (!prefix) return null;
       const predicate=sentence.slice(prefix[0].length);
       const dates=predicate.match(/20\d{2}(?:年\d{1,2}月\d{1,2}日|-\d{1,2}-\d{1,2}|\/\d{1,2}\/\d{1,2})/gu);
@@ -128,13 +128,13 @@
     const referenceDate = reference ? deadline(reference.text) : null;
     const datesByClaim = new Map();
     for (const c of claims) {
-      if (c.target!=="星桥商店" || c.stance!=="assertion") continue;
+      if (c.target!=="主体甲" || c.stance!=="assertion") continue;
       const date=deadline(c.quote);
       if (date!==null) datesByClaim.set(c.id,date);
     }
     const conflictingDates=new Set(datesByClaim.values()).size>1;
     const firstClaimByDate=new Map();
-    if (specific && !scope) notes.push("本次主体、平台或专题未匹配已装载的星桥活动规则，保留通用线结果。");
+    if (specific && !scope) notes.push("本次主体、平台或专题未匹配已装载的示例活动规则，保留通用线结果。");
     for (const c of claims) {
       if (specific && !scope) break;
       const prefix = c.id + " · ";
@@ -233,7 +233,7 @@
       {id:"probability",label:"下架概率校准",status:"未估计",detail:reason},
       {id:"trace",label:"留痕与监测回流",status:"本地留痕",detail:"入口分流记录已随本次结果保留。1 / 3 / 7 / 30 天监测尚未接入。"}
     ];
-    return {id:"LOCAL-"+s.id,project:isDemoProject(s)?"星桥演示项目（虚构）":"本地原文研判",subject:s.subject||"主体待补",
+    return {id:"LOCAL-"+s.id,project:isDemoProject(s)?"示例项目 01":"本地原文研判",subject:s.subject||"主体待补",
       platform:s.platform||"平台待补",title:s.assets.find(a=>a.id==="title")?.text||"来源核验记录",url:s.url,kind:"本地计算",
       summary:reason,grade:"未定档",probability:null,interval:null,sample:reason,action,general:reason,special:reason,
       merge:"无待汇合分支。",modelSeconds:null,flowMode:"入口分流",flowClaims:[],flowSteps:steps,
@@ -275,7 +275,7 @@
       附件名:s.files,附件说明:"文件名只作索引，计分依据取自投前参考材料正文。"};
     const payload={
       schema:"judge-demo/v1",prediction_at:at,window_days:s.windowDays,scenario:scope?"活动规则核验":null,
-      project:{id:generalScope?"DEMO-P01":"LOCAL-PROJECT",name:generalScope?"星桥演示项目（虚构）":"本地原文研判",subject:s.subject||"主体待补",topic:s.topic},
+      project:{id:generalScope?"DEMO-P01":"LOCAL-PROJECT",name:generalScope?"示例项目 01":"本地原文研判",subject:s.subject||"主体待补",topic:s.topic},
       task:metadata,content:{title:title || inputContent[0]?.text.slice(0,64) || "待补原文",platform:s.platform||"平台待补",author:s.author,url:s.url,topic_id:scope?"DEMO-T01":null},
       snapshot:{id:s.id,evidence_cutoff_at:s.at,assets:s.assets},claims,general_candidates:general.rows,special_candidates:special.rows,grading,calibration
     };
