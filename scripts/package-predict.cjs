@@ -6,11 +6,16 @@ const root = path.join(__dirname,'..','src');
 const read = name => fs.readFileSync(path.join(root,name),'utf8');
 const embedded = JSON.stringify(JSON.parse(read('example.json'))).replaceAll('<','\\u003c');
 const serviceExample = JSON.stringify(JSON.parse(read('service-example.json'))).replaceAll('<','\\u003c');
+const requestExample = JSON.stringify(JSON.parse(read('request-example.json'))).replaceAll('<','\\u003c');
 const script = source => '<script>\n' + source.replace(/<\/script/gi, '<\\/script') + '\n</script>';
 let html = read('index.html').replace(/<link rel="stylesheet" href="([^"]+)">/g, (_, name) => '<style>\n' + read(name) + '\n</style>');
-html = html.replace(/<script src="([^"]+)"><\/script>/g, (_, name) => script((name === 'adapter.js' ? 'window.DemoExample = ' + embedded + ';\nwindow.ServiceExample = ' + serviceExample + ';\n' : '') + read(name)));
+const examples = 'window.DemoExample = ' + embedded + ';\nwindow.ServiceExample = ' + serviceExample +
+  ';\nwindow.RequestExample = ' + requestExample + ';\n';
+html = html.replace(/<script src="([^"]+)"><\/script>/g, (_, name) => script((name === 'adapter.js' ? examples : '') + read(name)));
 const context = vm.createContext({window:{}});
-for (const name of ['data.js','adapter.js','flow.js','flow-view.js','details.js','app.js']) new vm.Script(read(name),{filename:name});
+for (const name of ['data.js','adapter.js','online-request.js','online-calibration.js','flow.js','flow-view.js','details.js','app.js']) {
+  new vm.Script(read(name),{filename:name});
+}
 for (const name of ['data.js','adapter.js']) vm.runInContext(read(name),context);
 const cases = context.window.PredictData.cases;
 assert.ok(cases.length >= 7 && cases.every(r => r.groups.length));
