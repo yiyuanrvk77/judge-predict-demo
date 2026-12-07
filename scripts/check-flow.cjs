@@ -57,26 +57,26 @@ test('golden input, shared claims, cohort, and deduplication', async () => {
 test('evidence removed', async () => {
   const record = await run({ context: '', referenceFiles: [] });
   assert.equal(record.probability, null);
-  assert.equal((await run({ context: '', referenceFiles: ['星桥商店本次活动截至2026年12月3日.pdf'] })).probability, null,
+  assert.equal((await run({ context: '', referenceFiles: ['主体甲本次活动截至2026年12月3日.pdf'] })).probability, null,
     'a filename does not supply evidence text');
 });
 test('reference corroborates the claim', async () => {
-  const record = await run({ context: '星桥商店本次活动截至2026年12月1日。', referenceFiles: [] });
+  const record = await run({ context: '主体甲本次活动截至2026年12月1日。', referenceFiles: [] });
   assert.equal(record.probability, null, 'agreeing dates cannot score as a verified contradiction');
 });
 test('natural phrasing with an ISO date compares the calendar date to the terms', async () => {
-  const statement = { title: '', body: '星桥商店的本次活动将于2026-12-01结束。' };
+  const statement = { title: '', body: '主体甲的本次活动将于2026-12-01结束。' };
   const mismatch = await run(statement);
   assert.equal(mismatch.probability, 40);
   assert.ok(captured.general_candidates.some(row => row.review === 'verified'));
   assert.ok(captured.special_candidates.some(row => row.review === 'verified'));
-  const aligned = await run({ ...statement, context: '星桥商店本次活动截至2026年12月1日。' });
+  const aligned = await run({ ...statement, context: '主体甲本次活动截至2026年12月1日。' });
   assert.equal(aligned.probability, null);
   assert.ok(captured.general_candidates.some(row => row.review === 'excluded'));
   assert.ok(captured.special_candidates.some(row => row.review === 'excluded'));
 });
 test('target changed', async () => {
-  const record = await run({ subject: '完全无关的另一家商店' });
+  const record = await run({ subject: '主体丁' });
   assert.equal(record.probability, null);
 });
 test('restricted source', async () => {
@@ -117,15 +117,15 @@ test('empty source cannot be replaced with the supplied reference', async () => 
   }
 });
 test('quotation and explicit negation cannot inherit the original assertion score', async () => {
-  const assertion = '星桥商店本次活动于2026年12月1日结束。';
+  const assertion = '主体甲本次活动于2026年12月1日结束。';
   assert.equal((await run({ title: '', body: assertion })).probability, 40, 'positive control for context');
   const quote = await run({ title: '', body: '据转述，“' + assertion + '”' });
   assert.equal(quote.probability, null);
-  const negation = await run({ title: '', body: '星桥商店本次活动并非于2026年12月1日结束。' });
+  const negation = await run({ title: '', body: '主体甲本次活动并非于2026年12月1日结束。' });
   assert.equal(negation.probability, null);
 });
 test('unsupported claim', async () => {
-  const record = await run({ title: '', body: '星桥商店的书架是棕色的。' });
+  const record = await run({ title: '', body: '主体甲的书架是棕色的。' });
   assert.equal(record.probability, null);
 });
 test('code-point anchors refer to the actual frozen text', async () => {
@@ -144,7 +144,7 @@ test('code-point anchors refer to the actual frozen text', async () => {
     'test needs an anchor after the supplementary code point');
 });
 test('identical title and body share one scored claim with two anchors', async () => {
-  const assertion = '星桥商店本次活动于2026年12月1日结束。';
+  const assertion = '主体甲本次活动于2026年12月1日结束。';
   const record = await run({ title: assertion, body: assertion });
   assert.equal(record.probability, 40);
   assert.equal(captured.claims.length, 1);
@@ -153,7 +153,7 @@ test('identical title and body share one scored claim with two anchors', async (
   assert.equal(captured.special_candidates.length, 1);
 });
 test('ASR and OCR retain their own anchors, with unconfirmed speaker', async () => {
-  const original = '星桥商店本次活动于2026年12月1日结束。';
+  const original = '主体甲本次活动于2026年12月1日结束。';
   const record = await run({ title: '', body: '', transcript: original, ocr: original });
   assert.equal(record.probability, null);
   const anchors = captured.claims.flatMap(c => c.anchors);
@@ -161,7 +161,7 @@ test('ASR and OCR retain their own anchors, with unconfirmed speaker', async () 
   assert.ok(captured.claims.every(c => c.stance === 'unknown'));
 });
 test('short and unavailable parallel paths both preserve the outcome', async () => {
-  const short = await run({ title: '', body: '星桥商店本次活动于2026年12月1日结束。' });
+  const short = await run({ title: '', body: '主体甲本次活动于2026年12月1日结束。' });
   assert.equal(short.probability, 40);
   assert.match(short.flowMode, /短文本串行/);
   const serial = await run();

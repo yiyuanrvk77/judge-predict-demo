@@ -14,6 +14,17 @@ for (const name of ['data.js','adapter.js']) vm.runInContext(read(name),context)
 const cases = context.window.PredictData.cases;
 assert.ok(cases.length >= 7 && cases.every(r => r.groups.length));
 const sample = JSON.parse(embedded);
+const subjectCode = /^主体[甲乙丙丁戊己庚辛壬癸]$/u;
+assert.ok(cases.every(item => subjectCode.test(item.subject)), 'Expected anonymous case subjects');
+assert.ok(subjectCode.test(sample.project.subject), 'Expected an anonymous snapshot subject');
+for (const name of ['style.css','details.css','flow-view.css']) {
+  const colors = read(name).matchAll(/#([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{4}|[0-9a-f]{3})(?![\w-])/gi);
+  for (const [,hex] of colors) {
+    const value = hex.length <= 4 ? Array.from(hex, digit => digit + digit).join('') : hex;
+    const [r,g,b] = value.toLowerCase().match(/../g);
+    assert.ok(r === g && g === b, name + ': expected grayscale ' + hex);
+  }
+}
 const evaluate = p => context.window.PredictAdapter.evaluate(p);
 assert.equal(evaluate(sample).probability,40);
 for (const change of [
