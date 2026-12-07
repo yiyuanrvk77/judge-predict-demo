@@ -1,0 +1,205 @@
+(function () {
+  "use strict";
+
+  let nextId = 1;
+  const missing = "未提供";
+
+  function display(value) {
+    if (value === null || value === undefined || value === "") return missing;
+    if (typeof value === "object") return JSON.stringify(value, null, 2);
+    return String(value);
+  }
+
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = display(text);
+    return node;
+  }
+
+  function branch(name, hint, result, cls) {
+    const card = el("div", "pd-branch " + cls);
+    card.append(el("strong", "pd-branch-name", name), el("div", "pd-hint", hint), el("p", "", result ?? missing));
+    return card;
+  }
+
+  function renderBasis(panel, record) {
+    if (record.flowSteps?.length) {
+      panel.append(el("h3", "pd-heading", "这次结论的依据"));
+      const basis = el("dl", "pd-facts");
+      for (const [label, value] of [["通用规则", record.general], ["专项条款", record.special], ["合并计分", record.merge], ["概率依据", record.sample]]) {
+        basis.append(el("dt", "", label), el("dd", "", value));
+      }
+      panel.append(basis);
+      return;
+    }
+    if (record.kind === "待接入") {
+      panel.append(el("h3", "pd-heading", "待接入的研判材料"));
+      const waiting = el("dl", "pd-facts");
+      for (const [label, value] of [
+        ["当前材料", record.summary], ["通用核验", record.general], ["专项核验", record.special],
+        ["估计状态", record.merge || record.sample || "等待投前研判材料和已发布校准参数"]
+      ]) {
+        waiting.append(el("dt", "", label), el("dd", "", value ?? missing));
+      }
+      panel.append(waiting);
+      return;
+    }
+    const flow = el("div", "pd-flow");
+    flow.setAttribute("aria-label", "两路共享主张，分别核验后汇合");
+    const start = el("div", "pd-flow-node");
+    start.append(el("span", "pd-step", "输入"), el("strong", "", "同一份主张与证据"));
+    const branches = el("div", "pd-branches");
+    branches.append(
+      branch("通用线", "主体指向 · 通用规则", record.general, "pd-general"),
+      branch("专项线", "项目事件 · 专项条款", record.special, "pd-special")
+    );
+    const merge = el("div", "pd-merge");
+    const mergeTitle = el("div", "pd-merge-title");
+    mergeTitle.append(el("span", "pd-step", "D4.5"), el("strong", "", "汇合去重与语境核验"));
+    merge.append(mergeTitle, el("p", "", record.merge ?? missing));
+    flow.append(start, el("div", "pd-fork"), branches, el("div", "pd-join"), merge);
+    const title = record.kind === "本地计算" ? "导入主张的双路核验" : "虚构案例的双路复核";
+    panel.append(el("h3", "pd-heading", title), flow);
+    if (record.sample) {
+      const basis = el("dl", "pd-facts");
+      basis.append(el("dt", "", "概率依据"), el("dd", "", record.sample));
+      panel.append(basis);
+    }
+  }
+
+  function renderProperties(panel, record) {
+    const groups = (Array.isArray(record.groups) ? record.groups : []).map(group => ({
+      name: display(group.name),
+      fields: (Array.isArray(group.fields) ? group.fields : [])
+        .filter(pair => Array.isArray(pair) && pair.length >= 2)
+        .map(([key, value]) => [display(key), display(value)])
+    }));
+    const tools = el("div", "pd-prop-tools");
+    const input = el("input", "pd-filter");
+    input.type = "search";
+    input.placeholder = "搜索字段名称或字段值";
+    input.setAttribute("aria-label", input.placeholder);
+    const count = el("span", "pd-hint");
+    count.setAttribute("aria-live", "polite");
+    tools.append(input, count);
+    const list = el("div", "pd-groups");
+    panel.append(tools, list);
+
+    function draw() {
+      const query = input.value.trim().toLowerCase();
+      list.replaceChildren();
+      let visible = 0;
+      for (const group of groups) {
+        const matching = group.fields.filter(pair =>
+          !query || [group.name, ...pair].some(text => text.toLowerCase().includes(query))
+        );
+        if (!matching.length) continue;
+        const section = el("details", "pd-group");
+        section.open = Boolean(query) || visible === 0;
+        visible += matching.length;
+        const header = el("summary", "");
+        header.append(el("strong", "", group.name), el("span", "pd-hint", matching.length + " 项"));
+        const fields = el("dl", "pd-fields");
+        for (const [key, value] of matching) {
+          fields.append(el("dt", "", key), el("dd", value === missing ? "pd-hint" : "", value));
+        }
+        section.append(header, fields);
+        list.append(section);
+      }
+      count.textContent = visible + " 个字段";
+      if (visible === 0) list.append(el("p", "pd-empty", query ? "没有匹配的字段" : "此条记录未提供来源字段"));
+    }
+    input.addEventListener("input", draw);
+    draw();
+  }
+
+  function renderTiming(panel, record) {
+    if (record.kind === "待接入") {
+      panel.append(el("h3", "pd-heading", "等待接口任务"), el("p", "pd-empty", "尚无该条内容的采集、研判或校准计时。"));
+      return;
+    }
+    if (record.kind === "本地计算") {
+      const measured = Number.isFinite(record.localComputeMs) && record.localComputeMs >= 0;
+      panel.append(el("h3", "pd-heading", "本次离线计算"));
+      const timings = el("dl", "pd-facts");
+      timings.append(el("dt", "", "浏览器程序计算"), el("dd", "", measured ? record.localComputeMs.toFixed(2) + " 毫秒" : "未记录"));
+      timings.append(el("dt", "", "模型调用"), el("dd", "", record.flowSteps?.length ? "0 次，由本地规则读取本次输入。" : "0 次，使用导入的主张与证据。"));
+      if (record.flowSteps?.length) {
+        for (const step of record.flowSteps) {
+          if (!Number.isFinite(step.ms)) continue;
+          timings.append(el("dt", "", step.label), el("dd", "", step.ms.toFixed(2) + " 毫秒"));
+        }
+        if (record.flowMode) timings.append(el("dt", "", "两路调度"), el("dd", "", record.flowMode));
+      }
+      panel.append(timings);
+      return;
+    }
+    if (record.kind !== "历史研判") {
+      const timingGroup = Array.isArray(record.groups) && record.groups.find(group => group?.name === "历史执行记录");
+      panel.append(el("h3", "pd-heading", record.kind === "采集任务" ? "采集任务计时示例" : "该条记录的计时"));
+      if (Array.isArray(timingGroup?.fields) && timingGroup.fields.length) {
+        const timings = el("dl", "pd-facts");
+        for (const [name, value] of timingGroup.fields) {
+          timings.append(el("dt", "", name), el("dd", "", value ?? missing));
+        }
+        panel.append(timings);
+      } else {
+        panel.append(el("p", "pd-empty", "记录中未提供各阶段耗时。"));
+      }
+      return;
+    }
+    panel.append(el("h3", "pd-heading", "案例执行耗时"), el("p", "pd-empty", "回放只提供虚构的证据与结论。使用流程研判运行一次，可查看本机各步骤耗时。"));
+  }
+
+  window.renderDetails = function renderDetails(container, record) {
+    container.replaceChildren();
+    if (!record) return;
+    const baseId = "pd-detail-" + nextId++;
+    const root = el("section", "pd-detail");
+    const tabs = el("div", "pd-tabs");
+    tabs.setAttribute("role", "tablist");
+    tabs.setAttribute("aria-label", "结果详情");
+    const panels = el("div", "pd-panels");
+    const views = [["研判依据", renderBasis], ["数据属性", renderProperties], ["执行耗时", renderTiming]];
+    const buttons = [];
+    const bodies = [];
+    function setActive(index) {
+      buttons.forEach((tab, i) => {
+        tab.setAttribute("aria-selected", String(index === i));
+        tab.tabIndex = i === index ? 0 : -1;
+        bodies[i].hidden = i !== index;
+      });
+    }
+    views.forEach(([name, render], index) => {
+      const tab = el("button", "pd-tab", name);
+      tab.type = "button";
+      tab.id = baseId + "-tab-" + index;
+      tab.setAttribute("role", "tab");
+      const body = el("section", "pd-panel");
+      body.id = baseId + "-view-" + index;
+      body.setAttribute("role", "tabpanel");
+      body.tabIndex = 0;
+      body.setAttribute("aria-labelledby", tab.id);
+      tab.setAttribute("aria-controls", body.id);
+      tab.addEventListener("click", () => setActive(index));
+      tab.addEventListener("keydown", event => {
+        const n = views.length;
+        const indices = { ArrowRight: (index + 1) % n, ArrowLeft: (index + n - 1) % n, Home: 0, End: n - 1 };
+        if (!Object.prototype.hasOwnProperty.call(indices, event.key)) return;
+        event.preventDefault();
+        const target = indices[event.key];
+        setActive(target);
+        buttons[target].focus();
+      });
+      render(body, record);
+      buttons.push(tab);
+      bodies.push(body);
+      tabs.append(tab);
+      panels.append(body);
+    });
+    setActive(0);
+    root.append(tabs, panels);
+    container.append(root);
+  };
+})();

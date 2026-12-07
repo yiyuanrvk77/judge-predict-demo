@@ -1,0 +1,82 @@
+{
+  "schema": "judge-demo/v1",
+  "example": "虚构演示。项目、原文、规则、参数及各项数量仅用于本地计算。",
+  "prediction_at": "2026-12-01T10:00:00+08:00",
+  "window_days": 7,
+  "scenario": "活动规则核验",
+  "project": {
+    "id": "DEMO-P01",
+    "name": "星桥演示项目（虚构）",
+    "subject": "星桥商店",
+    "topic_id": "DEMO-T01",
+    "topic_name": "演示活动截止时间",
+    "rights_holder": "演示用主体",
+    "source": "模拟项目驾驶舱记录"
+  },
+  "task": {
+    "id": "DEMO-A01",
+    "collection_entry": "api",
+    "status": "done",
+    "strategy": "演示文本采集",
+    "collected_at": "2026-12-01T09:30:00+08:00",
+    "requested_evidence": ["原文", "活动细则"],
+    "multimodal": {"ocr": "未请求", "asr": "未请求", "frames": "未请求"},
+    "source": "模拟分析任务台记录"
+  },
+  "content": {
+    "platform": "演示社区",
+    "title": "星桥商店活动时间讨论（虚构样例）",
+    "url": "https://example.org/judge-demo/activity",
+    "author": "演示用户甲",
+    "topic_id": "DEMO-T01",
+    "type": "图文",
+    "source_type": "原创"
+  },
+  "snapshot": {
+    "id": "DEMO-S01",
+    "evidence_cutoff_at": "2026-12-01T09:55:00+08:00",
+    "assets": [
+      {
+        "id":"post", "version":"article-v1", "available_at":"2026-12-01T09:30:00+08:00",
+        "status":"done", "text":"星桥商店活动今天结束。"
+      },
+      {
+        "id":"terms", "version":"terms-v1", "available_at":"2026-12-01T09:35:00+08:00",
+        "status":"done", "text":"本次活动延续至十二月三日。"
+      }
+    ]
+  },
+  "claims": [
+    {
+      "id":"C1", "version":"claims-v1", "available_at":"2026-12-01T09:56:00+08:00",
+      "speaker":"演示用户甲", "target":"星桥商店", "stance":"assertion",
+      "anchor": {"asset_id":"post","asset_version":"article-v1","start_cp":0,"end_cp":11,"quote":"星桥商店活动今天结束。"}
+    }
+  ],
+  "general_candidates": [
+    {
+      "claim_id":"C1","claim_version":"claims-v1","available_at":"2026-12-01T09:57:00+08:00",
+      "dimension":"活动事实","canonical_rule_id":"DEMO-R1","rule_version":"rules-v1",
+      "review":"verified","reason":"演示正文明确断言已到截止日，所附活动细则显示尚未截止。",
+      "evidence":{"asset_id":"terms","version":"terms-v1","quote":"本次活动延续至十二月三日。"}
+    }
+  ],
+  "special_candidates": [
+    {
+      "project_id":"DEMO-P01","topic_id":"DEMO-T01",
+      "claim_id":"C1","claim_version":"claims-v1","available_at":"2026-12-01T09:57:00+08:00",
+      "dimension":"活动事实","canonical_rule_id":"DEMO-R1","rule_version":"rules-v1",
+      "review":"verified","reason":"项目专题匹配，同一句话对应同一活动规则，与通用线合并。",
+      "evidence":{"asset_id":"terms","version":"terms-v1","quote":"本次活动延续至十二月三日。"}
+    }
+  ],
+  "grading": {
+    "version":"demo-grading-v1","published_at":"2026-11-25T09:00:00+08:00",
+    "rules":[{"id":"DEMO-R1","dimension":"活动事实","points":2,"version":"rules-v1","available_at":"2026-11-25T09:00:00+08:00"}],
+    "thresholds":[{"min":0,"grade":"无"},{"min":1,"grade":"低"},{"min":2,"grade":"中"},{"min":4,"grade":"高"},{"min":6,"grade":"极高"}]
+  },
+  "calibration": {
+    "version":"demo-params-v1","published_at":"2026-11-29T10:00:00+08:00",
+    "rows":[{"platform":"演示社区","grade":"中","window_days":7,"scenario":null,"k":9,"n":20,"base":0.3,"m":10}]
+  }
+}
