@@ -407,14 +407,15 @@ dialog::backdrop { background: #00000070; }
 <label>标题<input id="rawTitle" maxlength="1000"></label><label>发言账号<input id="rawAuthor" maxlength="200"></label>
 <label>观察窗<select id="rawWindow"><option value="7">7 日</option><option value="30">30 日</option></select></label>
 <label>已有语音转写（ASR）<textarea id="rawAsr" rows="2" maxlength="20000"></textarea></label><label>已有图中文字（OCR）<textarea id="rawOcr" rows="2" maxlength="20000"></textarea></label><label>参考附件（仅记录文件名）<input type="file" multiple id="refs"><small id="retainedRefs"></small></label></div></details>
-<div class="rawFoot"><small>本地规则提取 · 实时 AI 未接入</small><button type="submit" class="primary" id="runFlow" disabled>开始研判</button></div></div>
+<details><summary>演示范围与正式接口</summary><p>本页用手工输入的正文、转写和图中文字演示两路核验。六类关键词用于找出待核原句。正式研判设计包含采集、多模态处理、声纹归属、媒体库、图谱背景和结果落库回调。此页仅在本地运行。</p><p>示例分数产生演示五档。导入服务结果可查看上游内容四档、平台分及映射后的展示档，概率、Wilson 区间、回退层和可信度修正取自服务回包。</p></details>
+<div class="rawFoot"><small>本地规则提取 · 演示五档</small><button type="submit" class="primary" id="runFlow" disabled>开始研判</button></div></div>
 <div id="linkForm" hidden><div class="entry"><input id="url" aria-label="内容链接" autocomplete="off" placeholder="粘贴内容链接"><button class="primary" id="analyze" type="submit" disabled><span aria-hidden="true">✧</span> 分析</button></div><button class="textButton" type="button" id="linkToFlow">补充原文，按流程研判</button></div>
 <p id="formMsg" role="status" hidden></p></form>
 <div class="examples"><span>示例回放</span><button id="sampleA"></button><button id="sampleB"></button><button data-action="calcSample">快照试算</button></div>
 <div class="sectionHead"><h2 id="recentHeading">虚构案例</h2><button data-action="cases">全部案例</button></div><div id="recent"></div>
 </section>
 <section class="results" id="result" hidden><button class="back" data-action="home">‹ 返回预测</button><div class="sectionHead"><div><small id="resultKind"></small><h1 id="resultTitle"></h1></div><button id="copy">复制 JSON</button></div><div id="resultMeta" class="meta"></div>
-<div class="panel overview"><div class="measure"><span id="probLabel">下架概率</span><div id="prob"></div><small id="range"></small></div><div class="outcome"><div><small>内容档位</small><strong id="grade"></strong></div><div><small id="actionLabel">建议动作</small><strong id="action"></strong></div><p id="summary"></p></div></div>
+<div class="panel overview"><div class="measure"><span id="probLabel">下架概率</span><div id="prob"></div><small id="range"></small></div><div class="outcome"><div><small id="gradeLabel">演示档位</small><strong id="grade"></strong></div><div id="mappedFields" hidden><small>平台分 → 展示档</small><strong id="mappedGrade"></strong></div><div><small id="actionLabel">建议动作</small><strong id="action"></strong></div><p id="summary"></p></div></div>
 <div id="flowTrace" hidden></div><button id="editFlow" class="secondary" hidden>修改原文并重跑</button>
 <div class="panel detail" id="detail"></div><p id="copyMsg" role="status"></p></section></main>
 <dialog id="dialog"><div class="dialogHead"><h2 id="dialogTitle"></h2><button type="button" id="close" aria-label="关闭">×</button></div><div id="dialogBody"></div></dialog>
@@ -486,6 +487,7 @@ dialog::backdrop { background: #00000070; }
 
 </script><script>
 window.DemoExample = {"schema":"judge-demo/v1","example":"虚构演示。项目、原文、规则、参数及各项数量仅用于本地计算。","prediction_at":"2026-12-01T10:00:00+08:00","window_days":7,"scenario":"活动规则核验","project":{"id":"DEMO-P01","name":"示例项目 01","subject":"主体甲","topic_id":"DEMO-T01","topic_name":"演示活动截止时间","rights_holder":"演示用主体","source":"虚构项目记录"},"task":{"id":"DEMO-A01","collection_entry":"api","status":"done","strategy":"演示文本采集","collected_at":"2026-12-01T09:30:00+08:00","requested_evidence":["原文","活动细则"],"multimodal":{"ocr":"未请求","asr":"未请求","frames":"未请求"},"source":"模拟分析任务台记录"},"content":{"platform":"平台甲","title":"主体甲活动时间讨论（虚构样例）","url":"https://example.org/judge-demo/activity","author":"演示用户甲","topic_id":"DEMO-T01","type":"图文","source_type":"原创"},"snapshot":{"id":"DEMO-S01","evidence_cutoff_at":"2026-12-01T09:55:00+08:00","assets":[{"id":"post","version":"article-v1","available_at":"2026-12-01T09:30:00+08:00","status":"done","text":"主体甲活动今天结束。"},{"id":"terms","version":"terms-v1","available_at":"2026-12-01T09:35:00+08:00","status":"done","text":"本次活动延续至十二月三日。"}]},"claims":[{"id":"C1","version":"claims-v1","available_at":"2026-12-01T09:56:00+08:00","speaker":"演示用户甲","target":"主体甲","stance":"assertion","anchor":{"asset_id":"post","asset_version":"article-v1","start_cp":0,"end_cp":10,"quote":"主体甲活动今天结束。"}}],"general_candidates":[{"claim_id":"C1","claim_version":"claims-v1","available_at":"2026-12-01T09:57:00+08:00","dimension":"活动事实","canonical_rule_id":"DEMO-R1","rule_version":"rules-v1","review":"verified","reason":"演示正文明确断言已到截止日，所附活动细则显示尚未截止。","evidence":{"asset_id":"terms","version":"terms-v1","quote":"本次活动延续至十二月三日。"}}],"special_candidates":[{"project_id":"DEMO-P01","topic_id":"DEMO-T01","claim_id":"C1","claim_version":"claims-v1","available_at":"2026-12-01T09:57:00+08:00","dimension":"活动事实","canonical_rule_id":"DEMO-R1","rule_version":"rules-v1","review":"verified","reason":"项目专题匹配，同一句话对应同一活动规则，与通用线合并。","evidence":{"asset_id":"terms","version":"terms-v1","quote":"本次活动延续至十二月三日。"}}],"grading":{"version":"demo-grading-v1","published_at":"2026-11-25T09:00:00+08:00","rules":[{"id":"DEMO-R1","dimension":"活动事实","points":2,"version":"rules-v1","available_at":"2026-11-25T09:00:00+08:00"}],"thresholds":[{"min":0,"grade":"无"},{"min":1,"grade":"低"},{"min":2,"grade":"中"},{"min":4,"grade":"高"},{"min":6,"grade":"极高"}]},"calibration":{"version":"demo-params-v1","published_at":"2026-11-29T10:00:00+08:00","rows":[{"platform":"平台甲","grade":"中","window_days":7,"scenario":null,"k":9,"n":20,"base":0.3,"m":10}]}};
+window.ServiceExample = {"schema":"judge-service-result/v1","illustrative":true,"example":"虚构服务回包。四档标识、所有对照关系、分值、概率和审计字段仅用于验证提议的导入格式。","id":"EX-SVC-01","title":"活动说明的服务结果（虚构）","project":"项目 01","subject":"主体甲","platform":"平台甲","content_grade_scale":{"version":"example-content-v1","ids":["C1","C2","C3","C4"]},"legacy_grade":"中","legacy_mapping":{"version":"example-crosswalk-v1","content_grade_version":"example-content-v1","rows":[{"legacy_grade":"无","content_grade":"C1"},{"legacy_grade":"低","content_grade":"C1"},{"legacy_grade":"中","content_grade":"C2"},{"legacy_grade":"高","content_grade":"C3"},{"legacy_grade":"极高","content_grade":"C4"}]},"content_grade":"C2","platform_score":6,"platform_mapping":{"version":"example-display-v1","content_grade_version":"example-content-v1","rows":[{"platform":"平台甲","content_grade":"C2","platform_score":6,"display_grade":"D3"}]},"display_grade":"D3","action":"复核材料","calibration":{"version":"example-params-v1","window_days":null,"scenario":null,"probability_pct":36,"wilson_interval_pct":[31.43,68.57],"fallback_level":2,"fallback_basis":"示例分组","k":12,"n":24,"confidence_adjustment":{"version":"example-confidence-v1","before_pct":45,"factor":0.8,"after_pct":36}}};
 /* Local, versioned import contract. All decisions use the supplied frozen inputs. */
 (() => {
   "use strict";
@@ -621,8 +623,100 @@ window.DemoExample = {"schema":"judge-demo/v1","example":"虚构演示。项目�
       layer: exact.length ? "平台 × 内容档 × 场景" : "平台 × 内容档"};
   }
 
+  const legacyGrades = ["无","低","中","高","极高"];
+
+  function validateMapping(table, scale, label) {
+    if (!isObject(table) || !hasText(table.version) || table.content_grade_version !== scale.version ||
+        !Array.isArray(table.rows)) throw Error(label + "缺版本、四档版本不匹配或缺少映射行");
+    for (const row of table.rows) {
+      if (!isObject(row) || !scale.ids.includes(row.content_grade)) throw Error(label + "含四档字典以外的标识");
+    }
+  }
+
+  function serviceGrades(p, notes) {
+    const scale = p.content_grade_scale;
+    if (!isObject(scale) || !hasText(scale.version) || !Array.isArray(scale.ids) || scale.ids.length !== 4 ||
+        !scale.ids.every(hasText) || new Set(scale.ids).size !== 4) throw Error("需要有版本的四档字典，包含四个不同的档位标识");
+    const legacy = p.legacy_grade ?? null;
+    let content = p.content_grade ?? null;
+    if (legacy !== null && !legacyGrades.includes(legacy)) throw Error("演示五档值无效");
+    if (content !== null && !scale.ids.includes(content)) throw Error("服务内容档不在对应版本的四档字典内");
+    if (p.legacy_mapping != null) {
+      validateMapping(p.legacy_mapping, scale, "五档对照表");
+      const rows = p.legacy_mapping.rows;
+      const lookup = new Map(rows.map(row => [row.legacy_grade, row.content_grade]));
+      if (rows.length !== 5 || !legacyGrades.every(id => lookup.has(id))) throw Error("五档对照表必须完整、唯一地覆盖五个演示档位");
+      if (legacy !== null) {
+        const mapped = lookup.get(legacy);
+        if (content !== null && content !== mapped) throw Error("五档映射与服务返回的四档冲突");
+        content = mapped;
+      }
+    }
+    if (content === null) notes.push(legacy === null ? "服务未提供内容档" : "演示五档待提供版本化对照表");
+    const score = p.platform_score ?? null;
+    if (score !== null && !finite(score)) throw Error("平台分须为有限数值");
+    let display = null;
+    const table = p.platform_mapping;
+    if (table != null) {
+      validateMapping(table, scale, "平台分映射表");
+      const lookup = new Map();
+      for (const row of table.rows) {
+        if (!hasText(row.platform) || !finite(row.platform_score) || !hasText(row.display_grade)) throw Error("平台分映射行缺少平台、分值或展示档");
+        const key = JSON.stringify([row.platform, row.content_grade, row.platform_score]);
+        if (lookup.has(key)) throw Error("平台分映射表存在重复键");
+        lookup.set(key, row.display_grade);
+      }
+      display = lookup.get(JSON.stringify([p.platform, content, score])) ?? null;
+    }
+    if (p.display_grade != null && (!hasText(p.display_grade) || (display !== null && display !== p.display_grade))) {
+      throw Error("上游展示档格式无效或与平台分映射冲突");
+    }
+    if (display === null) notes.push(score === null ? "平台分未提供，展示档待映射" : "展示档待匹配平台、四档与分值的映射行");
+    return {demoGrade:legacy, contentGrade:content, platformScore:score, displayGrade:display,
+      gradingVersion:scale.version, legacyMappingVersion:p.legacy_mapping?.version ?? null, mappingVersion:table?.version ?? null};
+  }
+
+  // This proposed import format carries a service's already-calibrated point and interval.
+  function adaptServiceResult(p) {
+    if (!isObject(p) || p.schema !== "judge-service-result/v1") throw Error("需要 judge-service-result/v1 服务结果对象");
+    if (![p.id,p.title,p.subject,p.platform].every(hasText)) throw Error("服务结果缺少记录 ID、标题、主体或平台");
+    if (p.illustrative != null && typeof p.illustrative !== "boolean") throw Error("示例标记须为布尔值");
+    const notes = [];
+    const grades = serviceGrades(p, notes);
+    const cal = p.calibration;
+    if (cal != null && !isObject(cal)) throw Error("服务校准结果须为对象");
+    const probability = cal?.probability_pct ?? null;
+    const interval = cal?.wilson_interval_pct ?? null;
+    const percent = value => finite(value) && value >= 0 && value <= 100;
+    if (probability !== null && !percent(probability)) throw Error("服务概率必须为 0 至 100 的百分数");
+    if (interval !== null && (!Array.isArray(interval) || interval.length !== 2 ||
+        !interval.every(percent) || interval[0] > interval[1])) throw Error("Wilson 区间应为从低到高的两个百分数");
+    const days = cal?.window_days ?? null;
+    if (days !== null && ![7,30].includes(days)) throw Error("观察窗须为 7、30 或未分窗的 null");
+    if (cal?.scenario != null && !hasText(cal.scenario)) throw Error("场景须为标识文本或 null");
+    if (cal?.version != null && !hasText(cal.version)) throw Error("校准参数版本须为文本");
+    if (cal?.fallback_level != null && !hasText(cal.fallback_level) && !Number.isSafeInteger(cal.fallback_level)) throw Error("退化层须为服务提供的整数或标识");
+    if (probability === null) notes.push("服务未返回下架概率");
+    if (interval === null) notes.push("服务未返回 Wilson 区间");
+    if (cal && (!hasText(cal.version) || cal.fallback_level == null || cal.confidence_adjustment == null)) notes.push("校准审计字段待补齐");
+    const windowLabel = days !== null ? days + " 日" : cal && Object.hasOwn(cal, "window_days") ? "旧键未分窗" : "观察窗未提供";
+    const summary = [p.illustrative ? "虚构服务回包示例" : "导入的服务结果", ...notes].join("。") + "。";
+    return {
+      id:p.id, title:p.title, subject:p.subject, project:hasText(p.project) ? p.project : "", platform:p.platform,
+      kind:"服务结果回放", serviceResult:true, illustrative:p.illustrative === true, url:"",
+      ...grades, grade:grades.contentGrade ?? "待映射", windowDays:days, windowLabel, scenario:cal?.scenario ?? null,
+      probability, interval, calibration:cal ?? null, action:hasText(p.action) ? p.action : "未提供",
+      modelSeconds:null, summary, sample:[windowLabel, cal?.scenario, cal?.version].filter(Boolean).join(" · "),
+      groups:[group("四档与展示映射",{演示原档:grades.demoGrade,服务内容档:grades.contentGrade,
+        平台分:grades.platformScore,展示档:grades.displayGrade,四档字典:p.content_grade_scale,
+        五档对照版本:grades.legacyMappingVersion,平台映射版本:grades.mappingVersion}),
+        group("服务校准回包",cal ?? {}), group("对接状态",{说明:summary})]
+    };
+  }
+
   function evaluate(payload) {
-    if (!isObject(payload) || payload.schema !== "judge-demo/v1") throw Error("请选择 schema 为 judge-demo/v1 的单条 JSON 对象");
+    if (payload?.schema === "judge-service-result/v1") return adaptServiceResult(payload);
+    if (!isObject(payload) || payload.schema !== "judge-demo/v1") throw Error("支持的单条 JSON 契约为 judge-demo/v1 或 judge-service-result/v1");
     const {project, task, content, snapshot, grading} = payload;
     if (![project,task,content,snapshot].every(isObject)) throw Error("导入数据需要 project、task、content 和 snapshot 对象");
     if (![project.id,project.name,project.subject,content.platform,content.title,snapshot.id].every(hasText)) {
@@ -680,7 +774,7 @@ window.DemoExample = {"schema":"judge-demo/v1","example":"虚构演示。项目�
       ]
     };
   }
-  window.PredictAdapter = Object.freeze({evaluate});
+  window.PredictAdapter = Object.freeze({evaluate, adaptServiceResult});
 })();
 
 </script><script>
@@ -1289,6 +1383,22 @@ window.DemoExample = {"schema":"judge-demo/v1","example":"虚构演示。项目�
   }
 
   function renderBasis(panel, record) {
+    if (record.serviceResult) {
+      panel.append(el("h3","pd-heading",record.illustrative ? "服务回包示例" : "导入的服务结果"));
+      const facts = el("dl","pd-facts");
+      const cal = record.calibration;
+      for (const [label, value] of [
+        ["原演示档",record.demoGrade], ["服务内容档",record.contentGrade ?? "待映射"],
+        ["平台配置分",record.platformScore], ["展示档",record.displayGrade ?? "待映射"],
+        ["分档版本",record.gradingVersion], ["平台映射版本",record.mappingVersion],
+        ["观察窗",record.windowLabel], ["场景",record.scenario], ["服务退化层",cal?.fallback_level],
+        ["命中分组",cal?.fallback_basis], ["参数版本",cal?.version], ["可信度修正记录",cal?.confidence_adjustment]
+      ]) {
+        facts.append(el("dt","",label),el("dd","",value??missing));
+      }
+      panel.append(facts);
+      return;
+    }
     if (record.flowSteps?.length) {
       panel.append(el("h3", "pd-heading", "这次结论的依据"));
       const basis = el("dl", "pd-facts");
@@ -1541,6 +1651,10 @@ window.DemoExample = {"schema":"judge-demo/v1","example":"虚构演示。项目�
     byId("resultTitle").textContent = record.title;
     byId("resultMeta").textContent = [record.project,record.platform,record.id].filter(Boolean).join("  /  ");
     let probabilityTitle = "下架概率";
+    if (record.serviceResult) {
+      const source = record.illustrative ? "示例回包" : "服务回包";
+      probabilityTitle = source + " · 下架概率（" + record.windowLabel + "）";
+    }
     if (record.kind === "历史研判") probabilityTitle = "示例下架概率";
     if (record.flowSteps?.length && Number.isFinite(record.probability)) {
       const days = runInputs.get(record)?.windowDays;
@@ -1548,14 +1662,18 @@ window.DemoExample = {"schema":"judge-demo/v1","example":"虚构演示。项目�
     }
     byId("probLabel").textContent = probabilityTitle;
     byId("prob").textContent = Number.isFinite(record.probability) ? record.probability+"%" : "未估计";
-    byId("range").textContent = record.interval ? (record.kind === "历史研判" ? "演示区间 " : "估计区间 ")+record.interval.join("% – ")+"%" : "区间未提供";
+    const rangeLabel=record.serviceResult ? "Wilson 区间 " : record.kind === "历史研判" ? "演示区间 " : "估计区间 ";
+    byId("range").textContent = record.interval ? rangeLabel+record.interval.join("% – ")+"%" : "区间未提供";
+    byId("gradeLabel").textContent=record.serviceResult ? "服务内容档（四档）" : "演示档位";
     byId("grade").textContent = record.grade || "未定档";
+    byId("mappedFields").hidden=!record.serviceResult;
+    byId("mappedGrade").textContent=record.serviceResult ? (record.platformScore??"分值待补")+" → "+(record.displayGrade??"待映射") : "";
     byId("actionLabel").textContent = record.kind === "历史研判" ? "示例复核建议" : "建议动作";
     byId("action").textContent = record.action;
     byId("summary").textContent = record.summary;
     byId("copyMsg").textContent = "";
     window.renderFlow(byId("flowTrace"),record);
-    byId("editFlow").hidden = !runInputs.has(record) && !record.url;
+    byId("editFlow").hidden = record.serviceResult || (!runInputs.has(record) && !record.url);
     byId("editFlow").textContent = runInputs.has(record) ? "修改原文并重跑" : "补充原文，按流程研判";
     window.renderDetails(byId("detail"),record);
     focusView();
@@ -1605,16 +1723,17 @@ window.DemoExample = {"schema":"judge-demo/v1","example":"虚构演示。项目�
     return record;
   }
   function snapshot(loadSample) {
-    modal("导入研判快照");
-    note(dialogBody,"粘贴本地演示契约 JSON，或读取一份 JSON 文件。项目与任务字段保留在当前页面。");
+    modal("导入快照或服务结果");
+    note(dialogBody,"选择一种示例，或读取 JSON 文件。演示快照在本地试算；服务结果按回包展示四档、平台映射和校准明细。");
     const editor=el("textarea");editor.className="jsonText";editor.setAttribute("aria-label","研判快照 JSON");editor.spellcheck=false;
     const fill=()=>{editor.value=JSON.stringify(window.DemoExample,null,2);status.textContent="已载入虚构样例，可编辑后试算。";};
+    const fillService=()=>{editor.value=JSON.stringify(window.ServiceExample,null,2);status.textContent="已载入虚构的接口回包示例，字段名仅用于演示适配。";};
     const status=el("div","","msg");status.setAttribute("role","status");
     const actions=el("div",undefined,"dialogActions");
     const file=el("input");file.type="file";file.accept=".json,application/json";file.hidden=true;
-    const run=button("计算概率",()=>{try {if(editor.value.length>3000000)throw new Error("快照超过 3 MB。");let payload;try{payload=JSON.parse(editor.value)}catch{throw new Error("JSON 格式有误，请检查后再试。")}show(evaluate(payload));}catch(e){status.textContent=e.message;status.className="error";}},"primary");
+    const run=button("查看结果",()=>{try {if(editor.value.length>3000000)throw new Error("快照超过 3 MB。");let payload;try{payload=JSON.parse(editor.value)}catch{throw new Error("JSON 格式有误，请检查后再试。")}show(evaluate(payload));}catch(e){status.textContent=e.message;status.className="error";}},"primary");
     file.onchange=async()=>{try{const f=file.files[0];if(!f)return;if(f.size>3000000)throw new Error("请选择 3 MB 以内的 JSON 文件。");editor.value=await f.text();status.textContent="已读取 "+f.name;}catch(e){status.textContent=e.message}};
-    actions.append(run,button("载入示例",fill,"secondary"),button("选择 JSON 文件",()=>file.click(),"secondary"),file);
+    actions.append(run,button("演示五档示例",fill,"secondary"),button("服务四档示例",fillService,"secondary"),button("选择 JSON 文件",()=>file.click(),"secondary"),file);
     dialogBody.append(editor,actions,status);if(loadSample)fill();
   }
   function batch(){
