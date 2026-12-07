@@ -69,7 +69,9 @@
     byId("resultTitle").textContent = record.title;
     byId("resultMeta").textContent = [record.project,record.platform,record.id].filter(Boolean).join("  /  ");
     let probabilityTitle = "下架概率";
-    if (record.serviceResult) {
+    if (record.persistResult) {
+      probabilityTitle = record.illustrative ? "回包示例 · 下架概率" : "线上回包 · 下架概率";
+    } else if (record.serviceResult) {
       const source = record.illustrative ? "示例回包" : "服务回包";
       probabilityTitle = source + " · 下架概率（" + record.windowLabel + "）";
     }
@@ -79,16 +81,22 @@
       probabilityTitle = (days ? days + " 日" : "") + "下架概率（演示参数）";
     }
     byId("probLabel").textContent = probabilityTitle;
-    byId("prob").textContent = Number.isFinite(record.probability) ? record.probability+"%" : "未估计";
-    const rangeLabel=record.serviceResult ? "Wilson 区间 " : record.kind === "历史研判" ? "演示区间 " : "估计区间 ";
-    byId("range").textContent = record.interval ? rangeLabel+record.interval.join("% – ")+"%" : "区间未提供";
-    byId("gradeLabel").textContent=record.serviceResult ? "服务内容档（四档）" : "演示档位";
+    byId("prob").textContent = Number.isFinite(record.probability) ? record.probability+"%" :
+      record.insufficient ? "证据不足" : record.persistResult ? "未出点值" : "未估计";
+    const rangeLabel = record.t0 && record.wide ? "T0 宽区间 " : record.serviceResult ? "Wilson 区间 " :
+      record.kind === "历史研判" ? "演示区间 " : "估计区间 ";
+    byId("range").textContent = record.interval ? rangeLabel+record.interval.join("% – ")+"%" :
+      record.insufficient ? "区间未出" : "区间未提供";
+    byId("gradeLabel").textContent=record.serviceResult ? "服务内容档" : "演示档位";
     byId("grade").textContent = record.grade || "未定档";
     byId("mappedFields").hidden=!record.serviceResult;
-    byId("mappedGrade").textContent=record.serviceResult ? (record.platformScore??"分值待补")+" → "+(record.displayGrade??"待映射") : "";
+    byId("mappedLabel").textContent = record.persistResult ? "平台分与最终档" : "平台分与展示档";
+    byId("mappedGrade").textContent=record.serviceResult ? (record.platformScore??"分值待补")+" · "+
+      (record.displayGrade??(record.persistResult ? "未定档" : "待映射")) : "";
     byId("actionLabel").textContent = record.kind === "历史研判" ? "示例复核建议" : "建议动作";
     byId("action").textContent = record.action;
     byId("summary").textContent = record.summary;
+    byId("copy").textContent = record.persistResult ? "复制原始回包" : "复制 JSON";
     byId("copyMsg").textContent = "";
     window.renderFlow(byId("flowTrace"),record);
     byId("editFlow").hidden = record.serviceResult || (!runInputs.has(record) && !record.url);
@@ -140,19 +148,156 @@
     record.localComputeMs=performance.now()-start;
     return record;
   }
+  function jsonEditor(label) {
+    const editor = el("textarea",undefined,"jsonText");
+    editor.setAttribute("aria-label",label);
+    editor.spellcheck = false;
+    return editor;
+  }
+  function readJson(editor) {
+    if (editor.value.length > 3000000) throw new Error("请选择 3 MB 以内的 JSON。");
+    try { return JSON.parse(editor.value); }
+    catch { throw new Error("JSON 格式有误，请检查后再试。"); }
+  }
+  function jsonText(value) { return JSON.stringify(value,null,2); }
+  function setStatus(status, text, error = false) {
+    status.textContent = text;
+    status.className = error ? "error" : "msg";
+  }
   function snapshot(loadSample) {
-    modal("导入快照或服务结果");
-    note(dialogBody,"选择一种示例，或读取 JSON 文件。演示快照在本地试算；服务结果按回包展示四档、平台映射和校准明细。");
-    const editor=el("textarea");editor.className="jsonText";editor.setAttribute("aria-label","研判快照 JSON");editor.spellcheck=false;
-    const fill=()=>{editor.value=JSON.stringify(window.DemoExample,null,2);status.textContent="已载入虚构样例，可编辑后试算。";};
-    const fillService=()=>{editor.value=JSON.stringify(window.ServiceExample,null,2);status.textContent="已载入虚构的接口回包示例，字段名仅用于演示适配。";};
-    const status=el("div","","msg");status.setAttribute("role","status");
-    const actions=el("div",undefined,"dialogActions");
-    const file=el("input");file.type="file";file.accept=".json,application/json";file.hidden=true;
-    const run=button("查看结果",()=>{try {if(editor.value.length>3000000)throw new Error("快照超过 3 MB。");let payload;try{payload=JSON.parse(editor.value)}catch{throw new Error("JSON 格式有误，请检查后再试。")}show(evaluate(payload));}catch(e){status.textContent=e.message;status.className="error";}},"primary");
-    file.onchange=async()=>{try{const f=file.files[0];if(!f)return;if(f.size>3000000)throw new Error("请选择 3 MB 以内的 JSON 文件。");editor.value=await f.text();status.textContent="已读取 "+f.name;}catch(e){status.textContent=e.message}};
-    actions.append(run,button("演示五档示例",fill,"secondary"),button("服务四档示例",fillService,"secondary"),button("选择 JSON 文件",()=>file.click(),"secondary"),file);
-    dialogBody.append(editor,actions,status);if(loadSample)fill();
+    modal("导入回包或快照");
+    note(dialogBody,"粘贴单条 persist 回包、样例合集或离线快照。线上结论从 judgement.system 读取。");
+    const editor = jsonEditor("回包或快照 JSON");
+    const status = el("div",undefined,"msg");
+    status.setAttribute("role","status");
+    const actions = el("div",undefined,"dialogActions");
+    const choices = el("div",undefined,"dialogActions");
+    function load(value, message) {
+      editor.value = jsonText(value);
+      choices.replaceChildren();
+      setStatus(status,message);
+    }
+    function run() {
+      choices.replaceChildren();
+      try {
+        const payload = readJson(editor);
+        const examples = payload && !payload.judgement && Object.entries(payload)
+          .filter(([, entry]) => entry?.event === "judge_smart.completed" && entry.judgement?.system);
+        if (examples?.length) {
+          setStatus(status,"检测到 "+examples.length+" 条回包，请选择一条。");
+          for (const [key, entry] of examples) {
+            choices.append(button(key,()=>{
+              try { show(evaluate(entry)); }
+              catch (error) { setStatus(status,error.message,true); }
+            },"secondary"));
+          }
+          return;
+        }
+        show(evaluate(payload));
+      } catch (error) { setStatus(status,error.message,true); }
+    }
+    editor.oninput = () => choices.replaceChildren();
+    const fill = () => load(window.DemoExample,"已载入离线回放快照。");
+    const file = el("input");
+    file.type = "file";
+    file.accept = ".json,application/json";
+    file.hidden = true;
+    file.onchange = async () => {
+      try {
+        const selected = file.files[0];
+        if (!selected) return;
+        if (selected.size > 3000000) throw new Error("请选择 3 MB 以内的 JSON 文件。");
+        editor.value = await selected.text();
+        choices.replaceChildren();
+        setStatus(status,"已读取 "+selected.name);
+      } catch (error) { setStatus(status,error.message,true); }
+      finally { file.value = ""; }
+    };
+    actions.append(button("查看结果",run,"primary"),
+      button("正常回包",()=>load(window.ServiceExample.normal,"已载入正常回包示例。"),"secondary"),
+      button("证据不足回包",()=>load(window.ServiceExample.insufficient,"已载入无点值及区间的回包示例。"),"secondary"),
+      button("离线快照",fill,"secondary"),button("选择 JSON 文件",()=>file.click(),"secondary"),file);
+    dialogBody.append(editor,actions,status,choices);
+    if (loadSample) fill();
+  }
+  function requestPreview() {
+    modal("研判请求预览");
+    note(dialogBody,"编辑 JSON 后生成请求。可粘贴线上请求或使用正文别名 body，预览会输出 content。");
+    const editor = jsonEditor("研判请求输入 JSON");
+    const output = jsonEditor("校验后的请求 JSON");
+    output.readOnly = true;
+    output.hidden = true;
+    const status = el("div",undefined,"msg");
+    status.setAttribute("role","status");
+    const actions = el("div",undefined,"dialogActions");
+    const copy = button("复制请求",async()=>{
+      try {
+        await navigator.clipboard.writeText(output.value);
+        setStatus(status,"已复制请求 JSON。");
+      } catch {
+        output.select();
+        setStatus(status,"已选中请求 JSON，可用 Ctrl+C 复制。");
+      }
+    },"secondary");
+    copy.hidden = true;
+    const clear = () => { output.hidden = copy.hidden = true; output.value = ""; setStatus(status,""); };
+    editor.oninput = clear;
+    actions.append(button("生成请求",()=>{
+      clear();
+      try {
+        output.value = jsonText(window.OnlineRequest.normalize(readJson(editor)));
+        output.hidden = copy.hidden = false;
+        setStatus(status,"请求校验通过，可复制 JSON。");
+      } catch (error) { setStatus(status,error.message,true); }
+    },"primary"),button("填入请求示例",()=>{
+      clear();
+      editor.value = jsonText(window.RequestExample);
+    },"secondary"),copy);
+    dialogBody.append(editor,actions,status,output);
+  }
+  function calibrationPreview() {
+    modal("下架概率校准复算");
+    note(dialogBody,"可按参数行复算，或核对回包的 Wilson 区间。复算基于最终点值和 n+m。导入的原始回包可另行查看。");
+    const editor = jsonEditor("校准参数或回包 JSON");
+    const results = jsonEditor("校准核对结果 JSON");
+    results.readOnly = true;
+    results.hidden = true;
+    const status = el("div",undefined,"msg");
+    status.setAttribute("role","status");
+    const actions = el("div",undefined,"dialogActions");
+    function clear() {
+      results.value = "";
+      results.hidden = true;
+      setStatus(status,"");
+    }
+    function calculate(method) {
+      clear();
+      try {
+        const result = window.JudgeOnlineCalibration[method](readJson(editor));
+        results.value = jsonText(result);
+        results.hidden = false;
+        if (method === "auditResult") {
+          const messages = {matched:"点值与 Wilson 区间同源。", mismatch:"回包与复算口径有差异。",
+            insufficient:"证据不足，点值与区间均为 null。", t0:"T0 回包保留原始区间。",
+            no_point:"回包未出点值或区间。", unverifiable:"缺少区间复算所需的字段。"};
+          setStatus(status,messages[result.status],result.status === "mismatch");
+        } else {
+          setStatus(status,result.predicted_rate === null ? result.lookup.degrade_note :
+            "已复算点值与 Wilson 区间，命中层级 "+result.lookup.level+"。");
+        }
+      } catch (error) { setStatus(status,error.message,true); }
+    }
+    function load(value) { clear(); editor.value = jsonText(value); }
+    editor.oninput = clear;
+    actions.append(button("按参数复算",()=>calculate("calibrate"),"primary"),
+      button("核对回包区间",()=>calculate("auditResult"),"secondary"),
+      button("参数行示例",()=>load({
+        key:{platform_id:"P01",content_grade:"中",violation_type:"活动信息",prompt_version:"example-v1"},
+        rows:[{platform_id:"P01",content_grade:"中",violation_type:"",prompt_version:"",
+          base_rate:0.32,prior_strength:30,n:90,k:40,calibrated_rate:null,source:"演示参数"}]
+      }),"secondary"),
+      button("正常回包示例",()=>load(window.ServiceExample.normal),"secondary"));
+    dialogBody.append(editor,actions,status,results);
   }
   function batch(){
     modal("批量分析");note(dialogBody,"每行一条内容链接，最多 100 条。匹配到的历史快照可逐条查看。");
@@ -164,7 +309,8 @@
       for(const [i,url] of rows.entries()){try{const record=resolve(url);list.append(button((i+1)+". "+record.title+" · "+(record.probability==null?"未估计":record.probability+"%")+" · "+record.kind,()=>show(record),"batchItem"));}catch(e){note(list,"第 "+(i+1)+" 行："+e.message);}}
     },"primary"),button("填入示例",()=>{area.value=[cases[0],cases.find(x=>x.kind==="采集失败")].filter(Boolean).map(x=>x.url).join("\n");list.replaceChildren();},"secondary"));dialogBody.append(area,actions,list);
   }
-  const handlers={home,cases:()=>library("cases"),projects:()=>library("projects"),tasks:()=>library("tasks"),import:()=>snapshot(false),calcSample:()=>snapshot(true),batch};
+  const handlers={home,cases:()=>library("cases"),projects:()=>library("projects"),tasks:()=>library("tasks"),
+    import:()=>snapshot(false),calcSample:()=>snapshot(true),request:requestPreview,calibration:calibrationPreview,batch};
   document.querySelectorAll("[data-action]").forEach(node=>node.onclick=handlers[node.dataset.action]);
   function cancelPending(){
     ++runToken;running=false;
@@ -239,6 +385,6 @@
   for(const [buttonId,index,label] of [["sampleA",0,"活动期限案例"],["sampleB",cases.findIndex(x=>x.kind==="采集任务"),"视频采集任务"]]){
     const sample=byId(buttonId);sample.textContent=label;sample.onclick=()=>setSample(index);
   }
-  byId("copy").onclick=async()=>{if(!current)return;const output=JSON.stringify(current,null,2);try{await navigator.clipboard.writeText(output);byId("copyMsg").textContent="已复制当前结果 JSON。"}catch{modal("结果 JSON");const pre=el("textarea");pre.className="jsonText";pre.readOnly=true;pre.value=output;dialogBody.append(pre);pre.select();note(dialogBody,"按 Ctrl+C 复制所选内容。")}};
+  byId("copy").onclick=async()=>{if(!current)return;const output=jsonText(current.rawEnvelope??current);try{await navigator.clipboard.writeText(output);byId("copyMsg").textContent="已复制当前结果 JSON。"}catch{modal("结果 JSON");const pre=jsonEditor("结果 JSON");pre.readOnly=true;pre.value=output;dialogBody.append(pre);pre.select();note(dialogBody,"按 Ctrl+C 复制所选内容。")}};
   refreshRecent();
 })();

@@ -23,7 +23,45 @@
     return card;
   }
 
+  const lookupLabels = {
+    exact:"精确键", platform_grade:"平台 × 内容档", global_grade:"全平台 × 内容档",
+    grade_baseline:"档位人工基线", none:"无可用参数", t0_distribution:"T0 分布"
+  };
+  const evidenceLabels = {A:"充分",B:"部分",C:"极弱",D:"无效"};
+  const subjectLabels = {specified:"指定主体",auto:"自动选取",none:"零命中"};
+
+  function renderPersistResult(panel, record) {
+    const system = record.system;
+    const lookup = system.lookup;
+    const interval = system.interval;
+    const envelope = record.rawEnvelope;
+    const lookupLevel = lookup?.level;
+    panel.append(el("h3","pd-heading","线上研判依据"));
+    const facts = el("dl","pd-facts");
+    const fields = [
+      ["研判编号",envelope.judgement_id], ["任务引用",envelope.task_ref], ["回包版本",envelope.version],
+      ["内容档",system.content_grade || "未定档"], ["平台",system.platform_id], ["平台分",system.platform_score],
+      ["最终档",system.final_grade || "未定档"], ["最终档措辞",system.final_grade_v25],
+      ["证据分级",system.evidence_level ? system.evidence_level+" · "+(evidenceLabels[system.evidence_level]??"") : null],
+      ["评估主体",system.target_subject], ["主体状态",subjectLabels[system.subject_state]??system.subject_state],
+      ["风险",system.risk?.level], ["风险评分",system.risk?.score], ["风险因素",system.risk?.factors],
+      ["动作代码",system.action?.code], ["动作依据",system.action?.reason],
+      ["退化层",lookupLevel ? lookupLevel+" · "+(lookupLabels[lookupLevel]??"") : (system.insufficient ? "未进入校准" : null)],
+      ["是否退化",lookup?.degraded], ["退化说明",lookup?.degrade_note], ["校准键",lookup?.key],
+      ["提示词版本",envelope.features?.prompt_version], ["参数引用",lookup?.param_ref],
+      ["可信度修正",lookup?.adjustments], ["历史样本 k / n", Number.isFinite(system.n) && Number.isFinite(system.k) ? system.k+" / "+system.n : null],
+      ["先验权重 m",system.prior_strength], ["区间有效样本数",interval?.n],
+      ["区间算法",interval?.method], ["说明",system.disclaimer]
+    ];
+    for (const [label,value] of fields) facts.append(el("dt","",label),el("dd","",value));
+    panel.append(facts);
+  }
+
   function renderBasis(panel, record) {
+    if (record.persistResult) {
+      renderPersistResult(panel,record);
+      return;
+    }
     if (record.serviceResult) {
       panel.append(el("h3","pd-heading",record.illustrative ? "服务回包示例" : "导入的服务结果"));
       const facts = el("dl","pd-facts");

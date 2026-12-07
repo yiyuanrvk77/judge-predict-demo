@@ -224,9 +224,84 @@
     };
   }
 
+  function validatePersistEnvelope(payload) {
+    if (!isObject(payload) || payload.event !== "judge_smart.completed" ||
+        payload.payload_version !== "1.0" || payload.version !== "1.0.0") throw Error("不支持的 persist 事件或版本");
+    if (!hasText(payload.task_ref) || typeof payload.judgement_id !== "string" ||
+        !/^js-[a-f0-9]{12}$/.test(payload.judgement_id)) throw Error("persist 回包缺少有效的 judgement_id 或 task_ref");
+    if (payload.persisted !== false || payload.persist_backend !== "callback") throw Error("该版本需要回调模式的 persist 回包");
+    if (![payload.judgement, payload.legacy12, payload.features, payload.callback].every(isObject)) {
+      throw Error("回包缺少 judgement、legacy12、features 或 callback 对象");
+    }
+    const judgement = payload.judgement;
+    if (![judgement.jev, judgement.detail, judgement.ext, judgement.system].every(isObject)) {
+      throw Error("judgement 需包含 jev、detail、ext 和 system 对象");
+    }
+    for (const key of ["event", "task_ref", "judgement_id", "payload_version"]) {
+      if (payload.callback[key] !== payload[key]) throw Error("callback 与外层 " + key + " 不一致");
+    }
+  }
+
+  function validatePersistSystem(s) {
+    for (const key of ["insufficient", "t0", "wide", "review_flag"]) {
+      if (typeof s[key] !== "boolean") throw Error("system." + key + " 需要布尔值");
+    }
+    const unavailableGrade = value => (s.insufficient || s.t0) && (value === "" || value === null);
+    if (!["高","中","低有","低无","无"].includes(s.content_grade) && !unavailableGrade(s.content_grade)) {
+      throw Error("system.content_grade 超出服务内容档枚举");
+    }
+    if (!["无","低","中","高"].includes(s.final_grade) && !unavailableGrade(s.final_grade)) {
+      throw Error("system.final_grade 超出服务最终档枚举");
+    }
+    if (!["A","B","C","D"].includes(s.evidence_level) || !["specified","auto","none"].includes(s.subject_state)) {
+      throw Error("system 的证据等级或主体状态无效");
+    }
+    if (!hasText(s.platform_id) || !finite(s.platform_score) || s.platform_score < 1 || s.platform_score > 10 ||
+        typeof s.target_subject !== "string" ||
+        ![s.action,s.risk,s.lookup].every(isObject) || !hasText(s.action.code) || !hasText(s.action.text)) {
+      throw Error("system 缺少平台、主体、动作、风险或参数命中记录");
+    }
+    const ratio = v => finite(v) && v >= 0 && v <= 1;
+    if (s.predicted_rate !== null && !ratio(s.predicted_rate)) throw Error("system.predicted_rate 需为 0–1 数值或 null");
+    if (s.interval !== null && (!isObject(s.interval) || !ratio(s.interval.low) || !ratio(s.interval.high) ||
+        s.interval.low > s.interval.high)) throw Error("system.interval 需为 0–1 的区间或 null");
+    if (s.insufficient && (s.predicted_rate !== null || s.interval !== null)) throw Error("证据不足的回包要求点值和区间均为 null");
+    if (s.t0 && s.predicted_rate !== null) throw Error("T0 回包的点值应为 null");
+  }
+
+  function adaptPersistResult(payload) {
+    validatePersistEnvelope(payload);
+    const {system:s, detail} = payload.judgement;
+    validatePersistSystem(s);
+    // Change units for UI values only. Keep the full service payload for replay/export.
+    const percent = ratio => Number((ratio * 100).toPrecision(15));
+    const content = s.content_grade || null;
+    const final = s.final_grade || null;
+    const windowLabel = "观察窗未提供";
+    return {
+      id:payload.judgement_id, taskRef:payload.task_ref, title:detail["事件标题"] || "研判回包 " + payload.task_ref,
+      subject:s.target_subject, project:"", platform:s.platform_id, kind:"服务结果回放",
+      serviceResult:true, persistResult:true, illustrative:payload.illustrative === true, url:"",
+      demoGrade:null, grade:content, contentGrade:content, finalGrade:final, displayGrade:final,
+      finalGradeV25:s.final_grade_v25, platformScore:s.platform_score, evidenceLevel:s.evidence_level,
+      subjectState:s.subject_state, reviewFlag:s.review_flag, wide:s.wide, t0:s.t0, insufficient:s.insufficient,
+      probability:s.predicted_rate === null ? null : percent(s.predicted_rate),
+      interval:s.interval === null ? null : [percent(s.interval.low),percent(s.interval.high)],
+      windowDays:null, windowLabel, scenario:null, risk:s.risk, lookup:s.lookup, action:s.action.text,
+      calibration:s, system:s, rawEnvelope:payload, modelSeconds:null, sample:s.lookup.param_ref || "",
+      summary:[s.action.reason,s.disclaimer].filter(hasText).join(" "),
+      groups:[group("服务判定 · system",s), group("基础研判 · jev",payload.judgement.jev),
+        group("研判明细 · detail",detail), group("附加信息 · ext",payload.judgement.ext),
+        group("兼容字段 · legacy12",payload.legacy12), group("运行特征 · features",payload.features),
+        group("回调 · callback",payload.callback)]
+    };
+  }
+
   function evaluate(payload) {
     if (payload?.schema === "judge-service-result/v1") return adaptServiceResult(payload);
-    if (!isObject(payload) || payload.schema !== "judge-demo/v1") throw Error("支持的单条 JSON 契约为 judge-demo/v1 或 judge-service-result/v1");
+    if (isObject(payload) && payload.schema !== "judge-demo/v1" &&
+        (Object.hasOwn(payload,"judgement") || Object.hasOwn(payload,"event"))) return adaptPersistResult(payload);
+    if (!isObject(payload) || payload.schema !== "judge-demo/v1") throw Error("请选择单条 persist 回包、judge-demo/v1 快照或旧服务结果");
     const {project, task, content, snapshot, grading} = payload;
     if (![project,task,content,snapshot].every(isObject)) throw Error("导入数据需要 project、task、content 和 snapshot 对象");
     if (![project.id,project.name,project.subject,content.platform,content.title,snapshot.id].every(hasText)) {
@@ -284,5 +359,5 @@
       ]
     };
   }
-  window.PredictAdapter = Object.freeze({evaluate, adaptServiceResult});
+  window.PredictAdapter = Object.freeze({evaluate, adaptServiceResult, adaptPersistResult});
 })();

@@ -1,46 +1,106 @@
 {
-  "schema": "judge-service-result/v1",
-  "illustrative": true,
-  "example": "虚构服务回包。四档标识、所有对照关系、分值、概率和审计字段仅用于验证提议的导入格式。",
-  "id": "EX-SVC-01",
-  "title": "活动说明的服务结果（虚构）",
-  "project": "项目 01",
-  "subject": "主体甲",
-  "platform": "平台甲",
-  "content_grade_scale": {"version": "example-content-v1", "ids": ["C1", "C2", "C3", "C4"]},
-  "legacy_grade": "中",
-  "legacy_mapping": {
-    "version": "example-crosswalk-v1",
-    "content_grade_version": "example-content-v1",
-    "rows": [
-      {"legacy_grade": "无", "content_grade": "C1"},
-      {"legacy_grade": "低", "content_grade": "C1"},
-      {"legacy_grade": "中", "content_grade": "C2"},
-      {"legacy_grade": "高", "content_grade": "C3"},
-      {"legacy_grade": "极高", "content_grade": "C4"}
-    ]
+  "normal": {
+    "illustrative": true,
+    "note": "合成回包。主体、内容、平台、规则、任务、样本及概率均为虚构。",
+    "judgement_id": "js-0000000000a1",
+    "task_ref": "example-evaluation-a",
+    "event": "judge_smart.completed",
+    "payload_version": "1.0",
+    "version": "1.0.0",
+    "persisted": false,
+    "persist_backend": "callback",
+    "judgement": {
+      "jev": {
+        "relevance": "直接相关",
+        "content_type": "图文",
+        "sentiment": "负面",
+        "emotion": "质疑",
+        "emotion_intensity": 0.3,
+        "risk_type": "活动期限表述",
+        "credibility": "待复核",
+        "spread_risk": 0.12,
+        "takedown_probability": 0.4,
+        "needs_action": "复核"
+      },
+      "detail": {
+        "事件标题": "虚构活动的截止日出现两种说法",
+        "内容档": "低有",
+        "权利保护主体": "示例主体",
+        "摘要": "合成原句称活动提前一天结束，示例条款列出了另一日期。",
+        "关键词": ["示例活动", "截止日"],
+        "事件分类": {"主分类": "规则核对"},
+        "侵权事实提取": "原句与示例条款中的活动截止日不同。",
+        "平台规则依据": ["演示规则 A"],
+        "举证清单": ["示例原句", "虚构的活动说明"]
+      },
+      "ext": {"aigc_style_score": 0.11, "aigc_evidence": []},
+      "system": {
+        "predicted_rate": 0.3125,
+        "interval": {"low": 0.1795, "high": 0.4857, "method": "wilson", "z": 1.96, "n": 32, "k": 10},
+        "wide": false,
+        "t0": false,
+        "content_grade": "低有",
+        "final_grade": "中",
+        "final_grade_v25": "中下架概率",
+        "evidence_level": "B",
+        "platform_id": "example-platform",
+        "platform_score": 7,
+        "target_subject": "示例主体",
+        "subject_state": "auto",
+        "review_flag": true,
+        "risk": {"level": "低", "score": 0.24, "factors": {"base_grade": 0.2, "spread_risk": 0.04}},
+        "action": {"code": "review", "text": "复核示例活动日期", "reason": "原句和活动说明存在日期差异。"},
+        "lookup": {
+          "key": {"platform_id": "example-platform", "content_grade": "低有", "violation_type": "示例类型", "prompt_version": "example-prompt-a"},
+          "level": "platform_grade", "degraded": true, "degrade_note": "匹配到示例平台与内容档组合。",
+          "param_ref": "example-parameters-a", "adjustments": []
+        },
+        "base_rate": 0.5, "prior_strength": 8, "n": 24, "k": 6, "observed_rate": 0.25,
+        "disclaimer": "用于核对界面的合成统计。", "insufficient": false
+      }
+    },
+    "legacy12": {
+      "事件标题": "示例活动日期", "下架概率": "中", "权利保护主体": "示例主体",
+      "去品牌短语": "活动期限", "判定理由": "原句与条款分别给出不同日期。", "侵权角度提示": "日期表述待复核。",
+      "事件分类": {"主分类": "规则核对"}, "侵权方式词": "活动日期",
+      "摘要": "示例记录用于比较两个截止日。", "关键词": ["活动", "日期"],
+      "联网检索词": {"主体词": "示例主体", "检索式": []}, "侵权事实提取": "活动日期尚待核对。"
+    },
+    "features": {
+      "prompt_version": "example-prompt-a", "mode": "standard",
+      "calibrate": {
+        "lookup": {"level": "platform_grade", "degraded": true}, "base_rate": 0.5, "prior_strength": 8, "n": 24, "k": 6,
+        "interval": {"low": 0.1795, "high": 0.4857, "method": "wilson", "n": 32, "k": 10}
+      },
+      "shadow": {"hits": 0, "simulation": {}, "applied": false}
+    },
+    "callback": {"event": "judge_smart.completed", "task_ref": "example-evaluation-a", "judgement_id": "js-0000000000a1", "payload_version": "1.0"}
   },
-  "content_grade": "C2",
-  "platform_score": 6,
-  "platform_mapping": {
-    "version": "example-display-v1",
-    "content_grade_version": "example-content-v1",
-    "rows": [
-      {"platform": "平台甲", "content_grade": "C2", "platform_score": 6, "display_grade": "D3"}
-    ]
-  },
-  "display_grade": "D3",
-  "action": "复核材料",
-  "calibration": {
-    "version": "example-params-v1",
-    "window_days": null,
-    "scenario": null,
-    "probability_pct": 36,
-    "wilson_interval_pct": [31.43, 68.57],
-    "fallback_level": 2,
-    "fallback_basis": "示例分组",
-    "k": 12,
-    "n": 24,
-    "confidence_adjustment": {"version": "example-confidence-v1", "before_pct": 45, "factor": 0.8, "after_pct": 36}
+  "insufficient": {
+    "illustrative": true,
+    "note": "合成回包。输入只有一个空的正文位置，没有足够证据支持研判。",
+    "judgement_id": "js-0000000000b2",
+    "task_ref": "example-evaluation-b",
+    "event": "judge_smart.completed",
+    "payload_version": "1.0",
+    "version": "1.0.0",
+    "persisted": false,
+    "persist_backend": "callback",
+    "judgement": {
+      "jev": {}, "detail": {}, "ext": {},
+      "system": {
+        "predicted_rate": null, "interval": null, "wide": false, "t0": false,
+        "content_grade": "", "final_grade": "", "final_grade_v25": "",
+        "evidence_level": "C", "platform_id": "example-platform", "platform_score": 7,
+        "target_subject": "", "subject_state": "none", "review_flag": true,
+        "risk": {"level": "", "score": 0, "factors": {}},
+        "action": {"code": "collect_first", "text": "补充原文", "reason": "缺少可定位的原句。"},
+        "lookup": {"key": {}, "level": "", "degraded": false},
+        "base_rate": 0, "prior_strength": 8, "n": 0, "k": 0,
+        "disclaimer": "当前示例只提供材料补充指引。", "insufficient": true
+      }
+    },
+    "legacy12": {}, "features": {"prompt_version": "example-prompt-a", "mode": "standard"},
+    "callback": {"event": "judge_smart.completed", "task_ref": "example-evaluation-b", "judgement_id": "js-0000000000b2", "payload_version": "1.0"}
   }
 }
