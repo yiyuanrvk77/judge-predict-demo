@@ -393,7 +393,7 @@ dialog::backdrop { background: #00000070; }
 </style></head>
 <body>
 <header class="bar"><nav aria-label="主导航"><button data-action="home" class="active">下架率预测</button><button data-action="projects">项目看板</button><button data-action="tasks">分析任务</button></nav><span class="local">虚构数据演示</span></header>
-<main><div class="tools"><button data-action="import">导入数据</button><button data-action="batch">批量</button></div>
+<main><div class="tools"><button data-action="request">研判请求预览</button><button data-action="import">回包与快照</button><button data-action="calibration">校准复算</button><button data-action="batch">批量</button></div>
 <section id="landing" class="center">
 <div class="hero"><h1>下架率预测</h1><p id="lead">一次提取主张，分别核验通用与专项规则</p></div>
 <div class="modeBar" role="group" aria-label="分析方式"><button id="rawMode" aria-pressed="true">流程研判</button><button id="linkMode" aria-pressed="false">链接回放</button></div>
@@ -407,7 +407,7 @@ dialog::backdrop { background: #00000070; }
 <label>标题<input id="rawTitle" maxlength="1000"></label><label>发言账号<input id="rawAuthor" maxlength="200"></label>
 <label>观察窗<select id="rawWindow"><option value="7">7 日</option><option value="30">30 日</option></select></label>
 <label>已有语音转写（ASR）<textarea id="rawAsr" rows="2" maxlength="20000"></textarea></label><label>已有图中文字（OCR）<textarea id="rawOcr" rows="2" maxlength="20000"></textarea></label><label>参考附件（仅记录文件名）<input type="file" multiple id="refs"><small id="retainedRefs"></small></label></div></details>
-<details><summary>演示范围与正式接口</summary><p>本页用手工输入的正文、转写和图中文字演示两路核验。六类关键词用于找出待核原句。正式研判设计包含采集、多模态处理、声纹归属、媒体库、图谱背景和结果落库回调。此页仅在本地运行。</p><p>示例分数产生演示五档。导入服务结果可查看上游内容四档、平台分及映射后的展示档，概率、Wilson 区间、回退层和可信度修正取自服务回包。</p></details>
+<details><summary>演示范围与正式接口</summary><p>流程研判用手工输入的材料演示两路核验。正式研判设计包含采集、多模态处理、声纹归属、媒体库、图谱背景和结果落库回调。</p><p>「研判请求预览」生成线上字段格式的 JSON。「回包与快照」读取服务回包里的内容档、最终档、下架概率、区间及退化信息。「校准复算」按输入的参数行核算。三个入口均在本地运行。</p></details>
 <div class="rawFoot"><small>本地规则提取 · 演示五档</small><button type="submit" class="primary" id="runFlow" disabled>开始研判</button></div></div>
 <div id="linkForm" hidden><div class="entry"><input id="url" aria-label="内容链接" autocomplete="off" placeholder="粘贴内容链接"><button class="primary" id="analyze" type="submit" disabled><span aria-hidden="true">✧</span> 分析</button></div><button class="textButton" type="button" id="linkToFlow">补充原文，按流程研判</button></div>
 <p id="formMsg" role="status" hidden></p></form>
@@ -415,7 +415,7 @@ dialog::backdrop { background: #00000070; }
 <div class="sectionHead"><h2 id="recentHeading">虚构案例</h2><button data-action="cases">全部案例</button></div><div id="recent"></div>
 </section>
 <section class="results" id="result" hidden><button class="back" data-action="home">‹ 返回预测</button><div class="sectionHead"><div><small id="resultKind"></small><h1 id="resultTitle"></h1></div><button id="copy">复制 JSON</button></div><div id="resultMeta" class="meta"></div>
-<div class="panel overview"><div class="measure"><span id="probLabel">下架概率</span><div id="prob"></div><small id="range"></small></div><div class="outcome"><div><small id="gradeLabel">演示档位</small><strong id="grade"></strong></div><div id="mappedFields" hidden><small>平台分 → 展示档</small><strong id="mappedGrade"></strong></div><div><small id="actionLabel">建议动作</small><strong id="action"></strong></div><p id="summary"></p></div></div>
+<div class="panel overview"><div class="measure"><span id="probLabel">下架概率</span><div id="prob"></div><small id="range"></small></div><div class="outcome"><div><small id="gradeLabel">演示档位</small><strong id="grade"></strong></div><div id="mappedFields" hidden><small id="mappedLabel">平台分与展示档</small><strong id="mappedGrade"></strong></div><div><small id="actionLabel">建议动作</small><strong id="action"></strong></div><p id="summary"></p></div></div>
 <div id="flowTrace" hidden></div><button id="editFlow" class="secondary" hidden>修改原文并重跑</button>
 <div class="panel detail" id="detail"></div><p id="copyMsg" role="status"></p></section></main>
 <dialog id="dialog"><div class="dialogHead"><h2 id="dialogTitle"></h2><button type="button" id="close" aria-label="关闭">×</button></div><div id="dialogBody"></div></dialog>
@@ -487,7 +487,8 @@ dialog::backdrop { background: #00000070; }
 
 </script><script>
 window.DemoExample = {"schema":"judge-demo/v1","example":"虚构演示。项目、原文、规则、参数及各项数量仅用于本地计算。","prediction_at":"2026-12-01T10:00:00+08:00","window_days":7,"scenario":"活动规则核验","project":{"id":"DEMO-P01","name":"示例项目 01","subject":"主体甲","topic_id":"DEMO-T01","topic_name":"演示活动截止时间","rights_holder":"演示用主体","source":"虚构项目记录"},"task":{"id":"DEMO-A01","collection_entry":"api","status":"done","strategy":"演示文本采集","collected_at":"2026-12-01T09:30:00+08:00","requested_evidence":["原文","活动细则"],"multimodal":{"ocr":"未请求","asr":"未请求","frames":"未请求"},"source":"模拟分析任务台记录"},"content":{"platform":"平台甲","title":"主体甲活动时间讨论（虚构样例）","url":"https://example.org/judge-demo/activity","author":"演示用户甲","topic_id":"DEMO-T01","type":"图文","source_type":"原创"},"snapshot":{"id":"DEMO-S01","evidence_cutoff_at":"2026-12-01T09:55:00+08:00","assets":[{"id":"post","version":"article-v1","available_at":"2026-12-01T09:30:00+08:00","status":"done","text":"主体甲活动今天结束。"},{"id":"terms","version":"terms-v1","available_at":"2026-12-01T09:35:00+08:00","status":"done","text":"本次活动延续至十二月三日。"}]},"claims":[{"id":"C1","version":"claims-v1","available_at":"2026-12-01T09:56:00+08:00","speaker":"演示用户甲","target":"主体甲","stance":"assertion","anchor":{"asset_id":"post","asset_version":"article-v1","start_cp":0,"end_cp":10,"quote":"主体甲活动今天结束。"}}],"general_candidates":[{"claim_id":"C1","claim_version":"claims-v1","available_at":"2026-12-01T09:57:00+08:00","dimension":"活动事实","canonical_rule_id":"DEMO-R1","rule_version":"rules-v1","review":"verified","reason":"演示正文明确断言已到截止日，所附活动细则显示尚未截止。","evidence":{"asset_id":"terms","version":"terms-v1","quote":"本次活动延续至十二月三日。"}}],"special_candidates":[{"project_id":"DEMO-P01","topic_id":"DEMO-T01","claim_id":"C1","claim_version":"claims-v1","available_at":"2026-12-01T09:57:00+08:00","dimension":"活动事实","canonical_rule_id":"DEMO-R1","rule_version":"rules-v1","review":"verified","reason":"项目专题匹配，同一句话对应同一活动规则，与通用线合并。","evidence":{"asset_id":"terms","version":"terms-v1","quote":"本次活动延续至十二月三日。"}}],"grading":{"version":"demo-grading-v1","published_at":"2026-11-25T09:00:00+08:00","rules":[{"id":"DEMO-R1","dimension":"活动事实","points":2,"version":"rules-v1","available_at":"2026-11-25T09:00:00+08:00"}],"thresholds":[{"min":0,"grade":"无"},{"min":1,"grade":"低"},{"min":2,"grade":"中"},{"min":4,"grade":"高"},{"min":6,"grade":"极高"}]},"calibration":{"version":"demo-params-v1","published_at":"2026-11-29T10:00:00+08:00","rows":[{"platform":"平台甲","grade":"中","window_days":7,"scenario":null,"k":9,"n":20,"base":0.3,"m":10}]}};
-window.ServiceExample = {"schema":"judge-service-result/v1","illustrative":true,"example":"虚构服务回包。四档标识、所有对照关系、分值、概率和审计字段仅用于验证提议的导入格式。","id":"EX-SVC-01","title":"活动说明的服务结果（虚构）","project":"项目 01","subject":"主体甲","platform":"平台甲","content_grade_scale":{"version":"example-content-v1","ids":["C1","C2","C3","C4"]},"legacy_grade":"中","legacy_mapping":{"version":"example-crosswalk-v1","content_grade_version":"example-content-v1","rows":[{"legacy_grade":"无","content_grade":"C1"},{"legacy_grade":"低","content_grade":"C1"},{"legacy_grade":"中","content_grade":"C2"},{"legacy_grade":"高","content_grade":"C3"},{"legacy_grade":"极高","content_grade":"C4"}]},"content_grade":"C2","platform_score":6,"platform_mapping":{"version":"example-display-v1","content_grade_version":"example-content-v1","rows":[{"platform":"平台甲","content_grade":"C2","platform_score":6,"display_grade":"D3"}]},"display_grade":"D3","action":"复核材料","calibration":{"version":"example-params-v1","window_days":null,"scenario":null,"probability_pct":36,"wilson_interval_pct":[31.43,68.57],"fallback_level":2,"fallback_basis":"示例分组","k":12,"n":24,"confidence_adjustment":{"version":"example-confidence-v1","before_pct":45,"factor":0.8,"after_pct":36}}};
+window.ServiceExample = {"normal":{"illustrative":true,"note":"合成回包。主体、内容、平台、规则、任务、样本及概率均为虚构。","judgement_id":"js-0000000000a1","task_ref":"example-evaluation-a","event":"judge_smart.completed","payload_version":"1.0","version":"1.0.0","persisted":false,"persist_backend":"callback","judgement":{"jev":{"relevance":"直接相关","content_type":"图文","sentiment":"负面","emotion":"质疑","emotion_intensity":0.3,"risk_type":"活动期限表述","credibility":"待复核","spread_risk":0.12,"takedown_probability":0.4,"needs_action":"复核"},"detail":{"事件标题":"虚构活动的截止日出现两种说法","内容档":"低有","权利保护主体":"示例主体","摘要":"合成原句称活动提前一天结束，示例条款列出了另一日期。","关键词":["示例活动","截止日"],"事件分类":{"主分类":"规则核对"},"侵权事实提取":"原句与示例条款中的活动截止日不同。","平台规则依据":["演示规则 A"],"举证清单":["示例原句","虚构的活动说明"]},"ext":{"aigc_style_score":0.11,"aigc_evidence":[]},"system":{"predicted_rate":0.3125,"interval":{"low":0.1795,"high":0.4857,"method":"wilson","z":1.96,"n":32,"k":10},"wide":false,"t0":false,"content_grade":"低有","final_grade":"中","final_grade_v25":"中下架概率","evidence_level":"B","platform_id":"example-platform","platform_score":7,"target_subject":"示例主体","subject_state":"auto","review_flag":true,"risk":{"level":"低","score":0.24,"factors":{"base_grade":0.2,"spread_risk":0.04}},"action":{"code":"review","text":"复核示例活动日期","reason":"原句和活动说明存在日期差异。"},"lookup":{"key":{"platform_id":"example-platform","content_grade":"低有","violation_type":"示例类型","prompt_version":"example-prompt-a"},"level":"platform_grade","degraded":true,"degrade_note":"匹配到示例平台与内容档组合。","param_ref":"example-parameters-a","adjustments":[]},"base_rate":0.5,"prior_strength":8,"n":24,"k":6,"observed_rate":0.25,"disclaimer":"用于核对界面的合成统计。","insufficient":false}},"legacy12":{"事件标题":"示例活动日期","下架概率":"中","权利保护主体":"示例主体","去品牌短语":"活动期限","判定理由":"原句与条款分别给出不同日期。","侵权角度提示":"日期表述待复核。","事件分类":{"主分类":"规则核对"},"侵权方式词":"活动日期","摘要":"示例记录用于比较两个截止日。","关键词":["活动","日期"],"联网检索词":{"主体词":"示例主体","检索式":[]},"侵权事实提取":"活动日期尚待核对。"},"features":{"prompt_version":"example-prompt-a","mode":"standard","calibrate":{"lookup":{"level":"platform_grade","degraded":true},"base_rate":0.5,"prior_strength":8,"n":24,"k":6,"interval":{"low":0.1795,"high":0.4857,"method":"wilson","n":32,"k":10}},"shadow":{"hits":0,"simulation":{},"applied":false}},"callback":{"event":"judge_smart.completed","task_ref":"example-evaluation-a","judgement_id":"js-0000000000a1","payload_version":"1.0"}},"insufficient":{"illustrative":true,"note":"合成回包。输入只有一个空的正文位置，没有足够证据支持研判。","judgement_id":"js-0000000000b2","task_ref":"example-evaluation-b","event":"judge_smart.completed","payload_version":"1.0","version":"1.0.0","persisted":false,"persist_backend":"callback","judgement":{"jev":{},"detail":{},"ext":{},"system":{"predicted_rate":null,"interval":null,"wide":false,"t0":false,"content_grade":"","final_grade":"","final_grade_v25":"","evidence_level":"C","platform_id":"example-platform","platform_score":7,"target_subject":"","subject_state":"none","review_flag":true,"risk":{"level":"","score":0,"factors":{}},"action":{"code":"collect_first","text":"补充原文","reason":"缺少可定位的原句。"},"lookup":{"key":{},"level":"","degraded":false},"base_rate":0,"prior_strength":8,"n":0,"k":0,"disclaimer":"当前示例只提供材料补充指引。","insufficient":true}},"legacy12":{},"features":{"prompt_version":"example-prompt-a","mode":"standard"},"callback":{"event":"judge_smart.completed","task_ref":"example-evaluation-b","judgement_id":"js-0000000000b2","payload_version":"1.0"}}};
+window.RequestExample = {"url":"https://example.org/offline-demo/post-01","title":"主体甲发布活动说明（虚构）","content":"主体甲本次活动于十二月一日结束。本条为离线联调使用的虚构原文。","author":"演示作者","platform_hint":"演示社区","published_at":"2026-12-03T09:30:00+08:00","stats":{},"subject_id":"demo-subject-001","project_id":"demo-project-001","background_info":"本条内容与主体资料均为虚构示例。","reference_files":[],"options":{"mode":"standard","response_level":"auto","gate":"auto"}};
 /* Local, versioned import contract. All decisions use the supplied frozen inputs. */
 (() => {
   "use strict";
@@ -714,9 +715,84 @@ window.ServiceExample = {"schema":"judge-service-result/v1","illustrative":true,
     };
   }
 
+  function validatePersistEnvelope(payload) {
+    if (!isObject(payload) || payload.event !== "judge_smart.completed" ||
+        payload.payload_version !== "1.0" || payload.version !== "1.0.0") throw Error("不支持的 persist 事件或版本");
+    if (!hasText(payload.task_ref) || typeof payload.judgement_id !== "string" ||
+        !/^js-[a-f0-9]{12}$/.test(payload.judgement_id)) throw Error("persist 回包缺少有效的 judgement_id 或 task_ref");
+    if (payload.persisted !== false || payload.persist_backend !== "callback") throw Error("该版本需要回调模式的 persist 回包");
+    if (![payload.judgement, payload.legacy12, payload.features, payload.callback].every(isObject)) {
+      throw Error("回包缺少 judgement、legacy12、features 或 callback 对象");
+    }
+    const judgement = payload.judgement;
+    if (![judgement.jev, judgement.detail, judgement.ext, judgement.system].every(isObject)) {
+      throw Error("judgement 需包含 jev、detail、ext 和 system 对象");
+    }
+    for (const key of ["event", "task_ref", "judgement_id", "payload_version"]) {
+      if (payload.callback[key] !== payload[key]) throw Error("callback 与外层 " + key + " 不一致");
+    }
+  }
+
+  function validatePersistSystem(s) {
+    for (const key of ["insufficient", "t0", "wide", "review_flag"]) {
+      if (typeof s[key] !== "boolean") throw Error("system." + key + " 需要布尔值");
+    }
+    const unavailableGrade = value => (s.insufficient || s.t0) && (value === "" || value === null);
+    if (!["高","中","低有","低无","无"].includes(s.content_grade) && !unavailableGrade(s.content_grade)) {
+      throw Error("system.content_grade 超出服务内容档枚举");
+    }
+    if (!["无","低","中","高"].includes(s.final_grade) && !unavailableGrade(s.final_grade)) {
+      throw Error("system.final_grade 超出服务最终档枚举");
+    }
+    if (!["A","B","C","D"].includes(s.evidence_level) || !["specified","auto","none"].includes(s.subject_state)) {
+      throw Error("system 的证据等级或主体状态无效");
+    }
+    if (!hasText(s.platform_id) || !finite(s.platform_score) || s.platform_score < 1 || s.platform_score > 10 ||
+        typeof s.target_subject !== "string" ||
+        ![s.action,s.risk,s.lookup].every(isObject) || !hasText(s.action.code) || !hasText(s.action.text)) {
+      throw Error("system 缺少平台、主体、动作、风险或参数命中记录");
+    }
+    const ratio = v => finite(v) && v >= 0 && v <= 1;
+    if (s.predicted_rate !== null && !ratio(s.predicted_rate)) throw Error("system.predicted_rate 需为 0–1 数值或 null");
+    if (s.interval !== null && (!isObject(s.interval) || !ratio(s.interval.low) || !ratio(s.interval.high) ||
+        s.interval.low > s.interval.high)) throw Error("system.interval 需为 0–1 的区间或 null");
+    if (s.insufficient && (s.predicted_rate !== null || s.interval !== null)) throw Error("证据不足的回包要求点值和区间均为 null");
+    if (s.t0 && s.predicted_rate !== null) throw Error("T0 回包的点值应为 null");
+  }
+
+  function adaptPersistResult(payload) {
+    validatePersistEnvelope(payload);
+    const {system:s, detail} = payload.judgement;
+    validatePersistSystem(s);
+    // Change units for UI values only. Keep the full service payload for replay/export.
+    const percent = ratio => Number((ratio * 100).toPrecision(15));
+    const content = s.content_grade || null;
+    const final = s.final_grade || null;
+    const windowLabel = "观察窗未提供";
+    return {
+      id:payload.judgement_id, taskRef:payload.task_ref, title:detail["事件标题"] || "研判回包 " + payload.task_ref,
+      subject:s.target_subject, project:"", platform:s.platform_id, kind:"服务结果回放",
+      serviceResult:true, persistResult:true, illustrative:payload.illustrative === true, url:"",
+      demoGrade:null, grade:content, contentGrade:content, finalGrade:final, displayGrade:final,
+      finalGradeV25:s.final_grade_v25, platformScore:s.platform_score, evidenceLevel:s.evidence_level,
+      subjectState:s.subject_state, reviewFlag:s.review_flag, wide:s.wide, t0:s.t0, insufficient:s.insufficient,
+      probability:s.predicted_rate === null ? null : percent(s.predicted_rate),
+      interval:s.interval === null ? null : [percent(s.interval.low),percent(s.interval.high)],
+      windowDays:null, windowLabel, scenario:null, risk:s.risk, lookup:s.lookup, action:s.action.text,
+      calibration:s, system:s, rawEnvelope:payload, modelSeconds:null, sample:s.lookup.param_ref || "",
+      summary:[s.action.reason,s.disclaimer].filter(hasText).join(" "),
+      groups:[group("服务判定 · system",s), group("基础研判 · jev",payload.judgement.jev),
+        group("研判明细 · detail",detail), group("附加信息 · ext",payload.judgement.ext),
+        group("兼容字段 · legacy12",payload.legacy12), group("运行特征 · features",payload.features),
+        group("回调 · callback",payload.callback)]
+    };
+  }
+
   function evaluate(payload) {
     if (payload?.schema === "judge-service-result/v1") return adaptServiceResult(payload);
-    if (!isObject(payload) || payload.schema !== "judge-demo/v1") throw Error("支持的单条 JSON 契约为 judge-demo/v1 或 judge-service-result/v1");
+    if (isObject(payload) && payload.schema !== "judge-demo/v1" &&
+        (Object.hasOwn(payload,"judgement") || Object.hasOwn(payload,"event"))) return adaptPersistResult(payload);
+    if (!isObject(payload) || payload.schema !== "judge-demo/v1") throw Error("请选择单条 persist 回包、judge-demo/v1 快照或旧服务结果");
     const {project, task, content, snapshot, grading} = payload;
     if (![project,task,content,snapshot].every(isObject)) throw Error("导入数据需要 project、task、content 和 snapshot 对象");
     if (![project.id,project.name,project.subject,content.platform,content.title,snapshot.id].every(hasText)) {
@@ -774,8 +850,282 @@ window.ServiceExample = {"schema":"judge-service-result/v1","illustrative":true,
       ]
     };
   }
-  window.PredictAdapter = Object.freeze({evaluate, adaptServiceResult});
+  window.PredictAdapter = Object.freeze({evaluate, adaptServiceResult, adaptPersistResult});
 })();
+
+</script><script>
+/* Offline request shaping. These functions do not call the service. */
+(() => {
+  "use strict";
+
+  const keys = [
+    "url", "title", "content", "author", "platform_hint", "published_at", "stats",
+    "subject_id", "project_id", "background_info", "reference_files", "options"
+  ];
+  const enums = {
+    mode: ["fast", "standard", "deep"],
+    response_level: ["auto", "t0", "t1", "t2"],
+    gate: ["auto", "skip", "force"]
+  };
+  const optionKeys = [...Object.keys(enums), "event_lookup", "web_search", "credibility_down", "credibility_up"];
+  const isObject = value => Object.prototype.toString.call(value) === "[object Object]";
+
+  function onlyKeys(object, allowed, prefix) {
+    for (const key of Object.keys(object)) {
+      if (!allowed.includes(key)) throw Error(prefix + key + " 不在研判请求字段清单内。");
+    }
+  }
+
+  function textValue(value, path) {
+    if (typeof value !== "string") throw Error(path + " 应为字符串。");
+    return value;
+  }
+
+  // Retain fingerprints, nested metadata and unknown option value shapes without
+  // guessing their meanings. A caller editing the form cannot mutate the preview.
+  function copyJSON(value, path, parents = new Set()) {
+    if (value === null || ["string","boolean"].includes(typeof value) || Number.isFinite(value)) return value;
+    if (!isObject(value) && !Array.isArray(value)) throw Error(path + " 包含无法写入 JSON 的值。");
+    if (parents.has(value)) throw Error(path + " 包含循环引用。");
+    parents.add(value);
+    let copy;
+    if (Array.isArray(value)) {
+      copy = [];
+      for (let i = 0; i < value.length; i++) copy.push(copyJSON(value[i], path + "[" + i + "]", parents));
+    } else {
+      copy = Object.fromEntries(Object.entries(value).map(([key, child]) => [key, copyJSON(child, path + "." + key, parents)]));
+    }
+    parents.delete(value);
+    return copy;
+  }
+
+  function localTimestamp(value) {
+    if (typeof value !== "string") throw Error("published_at 应为含时区的 ISO 时间字符串。");
+    const parts = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(?::(\d{2})(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/.exec(value);
+    if (!parts) throw Error("published_at 需要包含日期、时间和时区，例如 2026-12-03T09:30:00+08:00。");
+    const [, date, hour, minute, second = "00", fraction = "", zone] = parts;
+    const day = new Date(date + "T00:00:00Z");
+    if (!Number.isFinite(day.getTime()) || day.toISOString().slice(0,10) !== date ||
+        Number(hour) > 23 || Number(minute) > 59 || Number(second) > 59 ||
+        (zone !== "Z" && (Number(zone.slice(1,3)) > 23 || Number(zone.slice(4,6)) > 59))) {
+      throw Error("published_at 包含无效的日期、时间或时区。");
+    }
+    // Normalize the second, then restore the original fractional precision.
+    const utc = Date.parse(date + "T" + hour + ":" + minute + ":" + second + zone);
+    if (!Number.isFinite(utc)) throw Error("published_at 无法解析。");
+    const local = new Date(utc + 8 * 3600000).toISOString();
+    if (local.startsWith("+") || local.startsWith("-")) throw Error("published_at 转换后超过四位年份范围。");
+    return local.slice(0,19) + fraction + "+08:00";
+  }
+
+  function normalize(input) {
+    let source = input;
+    if (typeof input === "string") {
+      try { source = JSON.parse(input); }
+      catch { throw Error("请求 JSON 格式有误，请检查引号、括号与逗号。"); }
+    }
+    if (!isObject(source)) throw Error("研判请求应为一个 JSON 对象。");
+    onlyKeys(source, [...keys, "body"], "");
+    if (!Object.keys(source).length) throw Error("请求为空，请至少填写一项请求字段。");
+    if (Object.hasOwn(source,"body")) {
+      textValue(source.body,"body");
+      if (Object.hasOwn(source,"content") && source.content !== source.body)
+        throw Error("content 与 body 的正文不一致，请明确保留哪一份。");
+    }
+    const result = {};
+    for (const key of keys) {
+      const fromAlias = key === "content" && !Object.hasOwn(source,"content") && Object.hasOwn(source,"body");
+      if (!fromAlias && !Object.hasOwn(source,key)) continue;
+      const value = fromAlias ? source.body : source[key];
+      if (key === "published_at") {
+        result[key] = localTimestamp(value);
+      } else if (key === "options") {
+        if (!isObject(value)) throw Error("options 应为 JSON 对象。");
+        onlyKeys(value,optionKeys,"options.");
+        for (const [name, allowed] of Object.entries(enums)) {
+          if (Object.hasOwn(value,name) && !allowed.includes(value[name]))
+            throw Error("options." + name + " 可选值为 " + allowed.join("、") + "。");
+        }
+        result[key] = copyJSON(value,key);
+      } else if (key === "subject_id" || key === "project_id") {
+        if (!((typeof value === "string" && value.trim()) || Number.isSafeInteger(value)))
+          throw Error(key + " 需要可用的稳定 ID。");
+        result[key] = value;
+      } else if (key === "stats" || key === "reference_files" || key === "background_info") {
+        if (key === "stats" && !isObject(value)) throw Error("stats 应为 JSON 对象。");
+        if (key === "reference_files" && !Array.isArray(value)) throw Error("reference_files 应为 JSON 数组。");
+        result[key] = copyJSON(value,key);
+      } else {
+        result[key] = textValue(value,key);
+      }
+    }
+    return result;
+  }
+
+  window.OnlineRequest = Object.freeze({normalize, stringify: input => JSON.stringify(normalize(input), null, 2)});
+})();
+
+</script><script>
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.JudgeOnlineCalibration = factory();
+})(typeof window === "object" ? window : globalThis, function () {
+  "use strict";
+
+  const GRADES = new Set(["高", "中", "低有", "低无", "无"]);
+  const DEFAULT_PRIOR_STRENGTH = 30;
+  const Z_95 = 1.96;
+  const ROUNDING_TOLERANCE = 0.0005 + Number.EPSILON;
+  const MIN_POINT = 0.02;
+  const MAX_POINT = 0.95;
+  const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
+  const isRate = value => Number.isFinite(value) && value >= 0 && value <= 1;
+  const isCount = value => Number.isSafeInteger(value) && value >= 0;
+  const isWeight = value => Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER;
+
+  function normalizeKey(value, parameterRow = false) {
+    if (!isObject(value) || !GRADES.has(value.content_grade)) return null;
+    const platform = value.platform_id;
+    const global = parameterRow && (platform === "" || platform === "*" || platform === null);
+    if (!global && (typeof platform !== "string" || !platform.trim() || platform === "*")) return null;
+    const violation = value.violation_type ?? "";
+    const prompt = value.prompt_version ?? "";
+    if (typeof violation !== "string" || typeof prompt !== "string") return null;
+    return {platform_id: global ? "" : platform, content_grade: value.content_grade,
+      violation_type: violation, prompt_version: prompt};
+  }
+
+  function selectParameter(key, rows, gradeBaselines) {
+    let best = null;
+    let tie = false;
+    for (const row of rows) {
+      const candidate = normalizeKey(row, true);
+      if (!candidate || candidate.content_grade !== key.content_grade ||
+          (candidate.platform_id && candidate.platform_id !== key.platform_id) ||
+          (candidate.violation_type && candidate.violation_type !== key.violation_type) ||
+          (candidate.prompt_version && candidate.prompt_version !== key.prompt_version)) continue;
+      const specificity = Number(Boolean(candidate.violation_type)) + Number(Boolean(candidate.prompt_version));
+      const rank = (candidate.platform_id ? 3 : 0) + specificity; // A platform match outranks both global optional segments.
+      if (best && best.rank > rank) continue;
+      if (best && best.rank === rank) {
+        tie = true;
+        continue;
+      }
+      const level = !candidate.platform_id ? "global_grade" : specificity === 2 ? "exact" : "platform_grade";
+      best = {row, rank, level};
+      tie = false;
+    }
+    // No ordering exists between equally specific rows with different wildcard segments.
+    if (tie) return {issue: "同一退化层有多个同等具体的参数行"};
+    if (best) return best;
+
+    const baselines = gradeBaselines.filter(row => isObject(row) && row.content_grade === key.content_grade);
+    if (baselines.length > 1) return {issue: "同一内容档有多个显式人工基线"};
+    if (baselines.length === 0) return {issue: "没有匹配的校准参数或显式人工基线"};
+    // A manual baseline has prior weight but contributes no real outcomes.
+    const {base_rate, prior_strength, param_ref} = baselines[0];
+    return {row: {base_rate, prior_strength, param_ref, n: 0, k: 0}, level: "grade_baseline"};
+  }
+
+  function wilson(point, n) {
+    const zSquared = Z_95 ** 2;
+    const denominator = 1 + zSquared / n;
+    const center = (point + zSquared / (2 * n)) / denominator;
+    const halfWidth = Z_95 * Math.sqrt((point * (1 - point) + zSquared / (4 * n)) / n) / denominator;
+    return {low: Math.max(0, center - halfWidth), high: Math.min(1, center + halfWidth), method: "wilson",
+      z: Z_95, n, k: Math.round(point * n)};
+  }
+
+  function noPoint(key, note, insufficient = false, degraded = true) {
+    return {predicted_rate: null, interval: null, insufficient, base_rate: null, prior_strength: null,
+      n: null, k: null, observed_rate: null,
+      lookup: {key: key ?? {}, level: "none", degraded, degrade_note: note, param_ref: null, adjustments: []}};
+  }
+
+  function credibilityMultiplier(value) {
+    if (value === "明确可信" || value === "较可信") return 0.75;
+    if (value === "疑似失实" || value === "明确失实") return 1.15;
+    return 1;
+  }
+
+  function calibrate({key: rawKey, rows = [], gradeBaselines = [], credibility, insufficient = false, t0 = false} = {}) {
+    const key = normalizeKey(rawKey);
+    if (insufficient) return noPoint(key, "证据不足，未计算点值和区间", true, false);
+    if (t0) return noPoint(key, "T0 宽区间以原回包为准", false, false);
+    if (!key) return noPoint(key, "缺有效的平台和内容档校准键");
+    if (!Array.isArray(rows) || !Array.isArray(gradeBaselines)) return noPoint(key, "校准参数与人工基线须为数组");
+    const {row, level, issue} = selectParameter(key, rows, gradeBaselines);
+    if (!row) return noPoint(key, issue);
+
+    const {base_rate, n, k, calibrated_rate} = row;
+    const prior_strength = row.prior_strength ?? DEFAULT_PRIOR_STRENGTH;
+    const effectiveN = n + prior_strength;
+    if (!isRate(base_rate) || !isWeight(prior_strength) || !isCount(n) || !isCount(k) || k > n ||
+        !isWeight(effectiveN) || effectiveN === 0 || (calibrated_rate != null && !isRate(calibrated_rate))) {
+      return noPoint(key, "命中的校准参数无效，无法复算");
+    }
+
+    const rawPoint = calibrated_rate ?? (k + prior_strength * base_rate) / effectiveN;
+    const multiplier = credibilityMultiplier(credibility);
+    const adjusted = rawPoint * multiplier;
+    const point = Math.min(MAX_POINT, Math.max(MIN_POINT, adjusted));
+    const adjustments = [];
+    if (multiplier !== 1) adjustments.push({type: "credibility", multiplier, before: rawPoint, after: adjusted});
+    if (point !== adjusted) adjustments.push({type: "clamp", min: MIN_POINT, max: MAX_POINT, before: adjusted, after: point});
+
+    const notes = {exact: "", platform_grade: "退化到平台×内容档", global_grade: "退化到全平台×内容档",
+      grade_baseline: "退化到显式档位人工基线"};
+    return {predicted_rate: point, interval: wilson(point, effectiveN), insufficient: false, base_rate,
+      prior_strength, n, k, observed_rate: n ? k / n : null,
+      lookup: {key, level, degraded: level !== "exact", degrade_note: notes[level],
+        param_ref: row.param_ref ?? null, adjustments}};
+  }
+
+  function auditResult(input) {
+    const system = isObject(input) && "judgement" in input ? input.judgement?.system : input;
+    const report = (status, issues = [], expected = null) => ({status, issues, expected});
+    if (!isObject(system)) return report("unverifiable", ["缺少 judgement.system"]);
+    const {predicted_rate, interval, n, prior_strength} = system;
+    if (system.insufficient === true) {
+      return predicted_rate === null && interval === null ? report("insufficient") :
+        report("mismatch", ["证据不足时点值和区间应同时为 null"]);
+    }
+    if (system.t0 === true || system.lookup?.level === "t0_distribution") {
+      return predicted_rate === null ? report("t0") : report("mismatch", ["T0 点值应为 null"]);
+    }
+    if (predicted_rate === null) {
+      return interval === null ? report("no_point") : report("mismatch", ["无点值的回包出现了非 T0 区间"]);
+    }
+    const effectiveN = n + prior_strength;
+    if (!isRate(predicted_rate) || !isCount(n) || !isWeight(prior_strength) || !isWeight(effectiveN) || effectiveN === 0) {
+      return report("unverifiable", ["回包缺少有效点值、真实样本数或先验强度"]);
+    }
+
+    const expected = wilson(predicted_rate, effectiveN);
+    const issues = [];
+    if (predicted_rate < MIN_POINT || predicted_rate > MAX_POINT) issues.push("点值超出线上钳制范围");
+    if (!isObject(interval)) return report("mismatch", [...issues, "有点值时缺少区间"], expected);
+    if (interval.method !== expected.method || interval.z !== expected.z) issues.push("区间方法或 z 与 Wilson 95% 不一致");
+    if (interval.n !== expected.n) issues.push("区间样本数与 n+m 不一致");
+    const pointRounding = Math.round(predicted_rate * 1000) / 1000 === predicted_rate ? ROUNDING_TOLERANCE : 0;
+    const lower = pointRounding ? wilson(Math.max(0, predicted_rate - pointRounding), effectiveN) : expected;
+    const upper = pointRounding ? wilson(Math.min(1, predicted_rate + pointRounding), effectiveN) : expected;
+    if (!isRate(interval.low) || !isRate(interval.high) || interval.low > interval.high ||
+        interval.low < lower.low - ROUNDING_TOLERANCE || interval.low > upper.low + ROUNDING_TOLERANCE ||
+        interval.high < lower.high - ROUNDING_TOLERANCE || interval.high > upper.high + ROUNDING_TOLERANCE) {
+      issues.push("区间端点与最终点值及 n+m 的复算结果不一致");
+    }
+    // A rounded displayed point can alter the rounded equivalent count by one.
+    const effectiveK = predicted_rate * effectiveN;
+    if (!Number.isFinite(interval.k) || interval.k < 0 || interval.k > Math.ceil(effectiveN) ||
+        Math.abs(interval.k - effectiveK) > 0.5 + pointRounding * effectiveN) {
+      issues.push("区间等效成功数与最终点值及 n+m 不一致");
+    }
+    return report(issues.length ? "mismatch" : "matched", issues, expected);
+  }
+
+  return Object.freeze({calibrate, auditResult});
+});
 
 </script><script>
 /* Browser-only raw text pipeline. Evidence, rule decisions and parameter versions
@@ -1382,7 +1732,45 @@ window.ServiceExample = {"schema":"judge-service-result/v1","illustrative":true,
     return card;
   }
 
+  const lookupLabels = {
+    exact:"精确键", platform_grade:"平台 × 内容档", global_grade:"全平台 × 内容档",
+    grade_baseline:"档位人工基线", none:"无可用参数", t0_distribution:"T0 分布"
+  };
+  const evidenceLabels = {A:"充分",B:"部分",C:"极弱",D:"无效"};
+  const subjectLabels = {specified:"指定主体",auto:"自动选取",none:"零命中"};
+
+  function renderPersistResult(panel, record) {
+    const system = record.system;
+    const lookup = system.lookup;
+    const interval = system.interval;
+    const envelope = record.rawEnvelope;
+    const lookupLevel = lookup?.level;
+    panel.append(el("h3","pd-heading","线上研判依据"));
+    const facts = el("dl","pd-facts");
+    const fields = [
+      ["研判编号",envelope.judgement_id], ["任务引用",envelope.task_ref], ["回包版本",envelope.version],
+      ["内容档",system.content_grade || "未定档"], ["平台",system.platform_id], ["平台分",system.platform_score],
+      ["最终档",system.final_grade || "未定档"], ["最终档措辞",system.final_grade_v25],
+      ["证据分级",system.evidence_level ? system.evidence_level+" · "+(evidenceLabels[system.evidence_level]??"") : null],
+      ["评估主体",system.target_subject], ["主体状态",subjectLabels[system.subject_state]??system.subject_state],
+      ["风险",system.risk?.level], ["风险评分",system.risk?.score], ["风险因素",system.risk?.factors],
+      ["动作代码",system.action?.code], ["动作依据",system.action?.reason],
+      ["退化层",lookupLevel ? lookupLevel+" · "+(lookupLabels[lookupLevel]??"") : (system.insufficient ? "未进入校准" : null)],
+      ["是否退化",lookup?.degraded], ["退化说明",lookup?.degrade_note], ["校准键",lookup?.key],
+      ["提示词版本",envelope.features?.prompt_version], ["参数引用",lookup?.param_ref],
+      ["可信度修正",lookup?.adjustments], ["历史样本 k / n", Number.isFinite(system.n) && Number.isFinite(system.k) ? system.k+" / "+system.n : null],
+      ["先验权重 m",system.prior_strength], ["区间有效样本数",interval?.n],
+      ["区间算法",interval?.method], ["说明",system.disclaimer]
+    ];
+    for (const [label,value] of fields) facts.append(el("dt","",label),el("dd","",value));
+    panel.append(facts);
+  }
+
   function renderBasis(panel, record) {
+    if (record.persistResult) {
+      renderPersistResult(panel,record);
+      return;
+    }
     if (record.serviceResult) {
       panel.append(el("h3","pd-heading",record.illustrative ? "服务回包示例" : "导入的服务结果"));
       const facts = el("dl","pd-facts");
@@ -1651,7 +2039,9 @@ window.ServiceExample = {"schema":"judge-service-result/v1","illustrative":true,
     byId("resultTitle").textContent = record.title;
     byId("resultMeta").textContent = [record.project,record.platform,record.id].filter(Boolean).join("  /  ");
     let probabilityTitle = "下架概率";
-    if (record.serviceResult) {
+    if (record.persistResult) {
+      probabilityTitle = record.illustrative ? "回包示例 · 下架概率" : "线上回包 · 下架概率";
+    } else if (record.serviceResult) {
       const source = record.illustrative ? "示例回包" : "服务回包";
       probabilityTitle = source + " · 下架概率（" + record.windowLabel + "）";
     }
@@ -1661,16 +2051,22 @@ window.ServiceExample = {"schema":"judge-service-result/v1","illustrative":true,
       probabilityTitle = (days ? days + " 日" : "") + "下架概率（演示参数）";
     }
     byId("probLabel").textContent = probabilityTitle;
-    byId("prob").textContent = Number.isFinite(record.probability) ? record.probability+"%" : "未估计";
-    const rangeLabel=record.serviceResult ? "Wilson 区间 " : record.kind === "历史研判" ? "演示区间 " : "估计区间 ";
-    byId("range").textContent = record.interval ? rangeLabel+record.interval.join("% – ")+"%" : "区间未提供";
-    byId("gradeLabel").textContent=record.serviceResult ? "服务内容档（四档）" : "演示档位";
+    byId("prob").textContent = Number.isFinite(record.probability) ? record.probability+"%" :
+      record.insufficient ? "证据不足" : record.persistResult ? "未出点值" : "未估计";
+    const rangeLabel = record.t0 && record.wide ? "T0 宽区间 " : record.serviceResult ? "Wilson 区间 " :
+      record.kind === "历史研判" ? "演示区间 " : "估计区间 ";
+    byId("range").textContent = record.interval ? rangeLabel+record.interval.join("% – ")+"%" :
+      record.insufficient ? "区间未出" : "区间未提供";
+    byId("gradeLabel").textContent=record.serviceResult ? "服务内容档" : "演示档位";
     byId("grade").textContent = record.grade || "未定档";
     byId("mappedFields").hidden=!record.serviceResult;
-    byId("mappedGrade").textContent=record.serviceResult ? (record.platformScore??"分值待补")+" → "+(record.displayGrade??"待映射") : "";
+    byId("mappedLabel").textContent = record.persistResult ? "平台分与最终档" : "平台分与展示档";
+    byId("mappedGrade").textContent=record.serviceResult ? (record.platformScore??"分值待补")+" · "+
+      (record.displayGrade??(record.persistResult ? "未定档" : "待映射")) : "";
     byId("actionLabel").textContent = record.kind === "历史研判" ? "示例复核建议" : "建议动作";
     byId("action").textContent = record.action;
     byId("summary").textContent = record.summary;
+    byId("copy").textContent = record.persistResult ? "复制原始回包" : "复制 JSON";
     byId("copyMsg").textContent = "";
     window.renderFlow(byId("flowTrace"),record);
     byId("editFlow").hidden = record.serviceResult || (!runInputs.has(record) && !record.url);
@@ -1722,19 +2118,156 @@ window.ServiceExample = {"schema":"judge-service-result/v1","illustrative":true,
     record.localComputeMs=performance.now()-start;
     return record;
   }
+  function jsonEditor(label) {
+    const editor = el("textarea",undefined,"jsonText");
+    editor.setAttribute("aria-label",label);
+    editor.spellcheck = false;
+    return editor;
+  }
+  function readJson(editor) {
+    if (editor.value.length > 3000000) throw new Error("请选择 3 MB 以内的 JSON。");
+    try { return JSON.parse(editor.value); }
+    catch { throw new Error("JSON 格式有误，请检查后再试。"); }
+  }
+  function jsonText(value) { return JSON.stringify(value,null,2); }
+  function setStatus(status, text, error = false) {
+    status.textContent = text;
+    status.className = error ? "error" : "msg";
+  }
   function snapshot(loadSample) {
-    modal("导入快照或服务结果");
-    note(dialogBody,"选择一种示例，或读取 JSON 文件。演示快照在本地试算；服务结果按回包展示四档、平台映射和校准明细。");
-    const editor=el("textarea");editor.className="jsonText";editor.setAttribute("aria-label","研判快照 JSON");editor.spellcheck=false;
-    const fill=()=>{editor.value=JSON.stringify(window.DemoExample,null,2);status.textContent="已载入虚构样例，可编辑后试算。";};
-    const fillService=()=>{editor.value=JSON.stringify(window.ServiceExample,null,2);status.textContent="已载入虚构的接口回包示例，字段名仅用于演示适配。";};
-    const status=el("div","","msg");status.setAttribute("role","status");
-    const actions=el("div",undefined,"dialogActions");
-    const file=el("input");file.type="file";file.accept=".json,application/json";file.hidden=true;
-    const run=button("查看结果",()=>{try {if(editor.value.length>3000000)throw new Error("快照超过 3 MB。");let payload;try{payload=JSON.parse(editor.value)}catch{throw new Error("JSON 格式有误，请检查后再试。")}show(evaluate(payload));}catch(e){status.textContent=e.message;status.className="error";}},"primary");
-    file.onchange=async()=>{try{const f=file.files[0];if(!f)return;if(f.size>3000000)throw new Error("请选择 3 MB 以内的 JSON 文件。");editor.value=await f.text();status.textContent="已读取 "+f.name;}catch(e){status.textContent=e.message}};
-    actions.append(run,button("演示五档示例",fill,"secondary"),button("服务四档示例",fillService,"secondary"),button("选择 JSON 文件",()=>file.click(),"secondary"),file);
-    dialogBody.append(editor,actions,status);if(loadSample)fill();
+    modal("导入回包或快照");
+    note(dialogBody,"粘贴单条 persist 回包、样例合集或离线快照。线上结论从 judgement.system 读取。");
+    const editor = jsonEditor("回包或快照 JSON");
+    const status = el("div",undefined,"msg");
+    status.setAttribute("role","status");
+    const actions = el("div",undefined,"dialogActions");
+    const choices = el("div",undefined,"dialogActions");
+    function load(value, message) {
+      editor.value = jsonText(value);
+      choices.replaceChildren();
+      setStatus(status,message);
+    }
+    function run() {
+      choices.replaceChildren();
+      try {
+        const payload = readJson(editor);
+        const examples = payload && !payload.judgement && Object.entries(payload)
+          .filter(([, entry]) => entry?.event === "judge_smart.completed" && entry.judgement?.system);
+        if (examples?.length) {
+          setStatus(status,"检测到 "+examples.length+" 条回包，请选择一条。");
+          for (const [key, entry] of examples) {
+            choices.append(button(key,()=>{
+              try { show(evaluate(entry)); }
+              catch (error) { setStatus(status,error.message,true); }
+            },"secondary"));
+          }
+          return;
+        }
+        show(evaluate(payload));
+      } catch (error) { setStatus(status,error.message,true); }
+    }
+    editor.oninput = () => choices.replaceChildren();
+    const fill = () => load(window.DemoExample,"已载入离线回放快照。");
+    const file = el("input");
+    file.type = "file";
+    file.accept = ".json,application/json";
+    file.hidden = true;
+    file.onchange = async () => {
+      try {
+        const selected = file.files[0];
+        if (!selected) return;
+        if (selected.size > 3000000) throw new Error("请选择 3 MB 以内的 JSON 文件。");
+        editor.value = await selected.text();
+        choices.replaceChildren();
+        setStatus(status,"已读取 "+selected.name);
+      } catch (error) { setStatus(status,error.message,true); }
+      finally { file.value = ""; }
+    };
+    actions.append(button("查看结果",run,"primary"),
+      button("正常回包",()=>load(window.ServiceExample.normal,"已载入正常回包示例。"),"secondary"),
+      button("证据不足回包",()=>load(window.ServiceExample.insufficient,"已载入无点值及区间的回包示例。"),"secondary"),
+      button("离线快照",fill,"secondary"),button("选择 JSON 文件",()=>file.click(),"secondary"),file);
+    dialogBody.append(editor,actions,status,choices);
+    if (loadSample) fill();
+  }
+  function requestPreview() {
+    modal("研判请求预览");
+    note(dialogBody,"编辑 JSON 后生成请求。可粘贴线上请求或使用正文别名 body，预览会输出 content。");
+    const editor = jsonEditor("研判请求输入 JSON");
+    const output = jsonEditor("校验后的请求 JSON");
+    output.readOnly = true;
+    output.hidden = true;
+    const status = el("div",undefined,"msg");
+    status.setAttribute("role","status");
+    const actions = el("div",undefined,"dialogActions");
+    const copy = button("复制请求",async()=>{
+      try {
+        await navigator.clipboard.writeText(output.value);
+        setStatus(status,"已复制请求 JSON。");
+      } catch {
+        output.select();
+        setStatus(status,"已选中请求 JSON，可用 Ctrl+C 复制。");
+      }
+    },"secondary");
+    copy.hidden = true;
+    const clear = () => { output.hidden = copy.hidden = true; output.value = ""; setStatus(status,""); };
+    editor.oninput = clear;
+    actions.append(button("生成请求",()=>{
+      clear();
+      try {
+        output.value = jsonText(window.OnlineRequest.normalize(readJson(editor)));
+        output.hidden = copy.hidden = false;
+        setStatus(status,"请求校验通过，可复制 JSON。");
+      } catch (error) { setStatus(status,error.message,true); }
+    },"primary"),button("填入请求示例",()=>{
+      clear();
+      editor.value = jsonText(window.RequestExample);
+    },"secondary"),copy);
+    dialogBody.append(editor,actions,status,output);
+  }
+  function calibrationPreview() {
+    modal("下架概率校准复算");
+    note(dialogBody,"可按参数行复算，或核对回包的 Wilson 区间。复算基于最终点值和 n+m。导入的原始回包可另行查看。");
+    const editor = jsonEditor("校准参数或回包 JSON");
+    const results = jsonEditor("校准核对结果 JSON");
+    results.readOnly = true;
+    results.hidden = true;
+    const status = el("div",undefined,"msg");
+    status.setAttribute("role","status");
+    const actions = el("div",undefined,"dialogActions");
+    function clear() {
+      results.value = "";
+      results.hidden = true;
+      setStatus(status,"");
+    }
+    function calculate(method) {
+      clear();
+      try {
+        const result = window.JudgeOnlineCalibration[method](readJson(editor));
+        results.value = jsonText(result);
+        results.hidden = false;
+        if (method === "auditResult") {
+          const messages = {matched:"点值与 Wilson 区间同源。", mismatch:"回包与复算口径有差异。",
+            insufficient:"证据不足，点值与区间均为 null。", t0:"T0 回包保留原始区间。",
+            no_point:"回包未出点值或区间。", unverifiable:"缺少区间复算所需的字段。"};
+          setStatus(status,messages[result.status],result.status === "mismatch");
+        } else {
+          setStatus(status,result.predicted_rate === null ? result.lookup.degrade_note :
+            "已复算点值与 Wilson 区间，命中层级 "+result.lookup.level+"。");
+        }
+      } catch (error) { setStatus(status,error.message,true); }
+    }
+    function load(value) { clear(); editor.value = jsonText(value); }
+    editor.oninput = clear;
+    actions.append(button("按参数复算",()=>calculate("calibrate"),"primary"),
+      button("核对回包区间",()=>calculate("auditResult"),"secondary"),
+      button("参数行示例",()=>load({
+        key:{platform_id:"P01",content_grade:"中",violation_type:"活动信息",prompt_version:"example-v1"},
+        rows:[{platform_id:"P01",content_grade:"中",violation_type:"",prompt_version:"",
+          base_rate:0.32,prior_strength:30,n:90,k:40,calibrated_rate:null,source:"演示参数"}]
+      }),"secondary"),
+      button("正常回包示例",()=>load(window.ServiceExample.normal),"secondary"));
+    dialogBody.append(editor,actions,status,results);
   }
   function batch(){
     modal("批量分析");note(dialogBody,"每行一条内容链接，最多 100 条。匹配到的历史快照可逐条查看。");
@@ -1746,7 +2279,8 @@ window.ServiceExample = {"schema":"judge-service-result/v1","illustrative":true,
       for(const [i,url] of rows.entries()){try{const record=resolve(url);list.append(button((i+1)+". "+record.title+" · "+(record.probability==null?"未估计":record.probability+"%")+" · "+record.kind,()=>show(record),"batchItem"));}catch(e){note(list,"第 "+(i+1)+" 行："+e.message);}}
     },"primary"),button("填入示例",()=>{area.value=[cases[0],cases.find(x=>x.kind==="采集失败")].filter(Boolean).map(x=>x.url).join("\n");list.replaceChildren();},"secondary"));dialogBody.append(area,actions,list);
   }
-  const handlers={home,cases:()=>library("cases"),projects:()=>library("projects"),tasks:()=>library("tasks"),import:()=>snapshot(false),calcSample:()=>snapshot(true),batch};
+  const handlers={home,cases:()=>library("cases"),projects:()=>library("projects"),tasks:()=>library("tasks"),
+    import:()=>snapshot(false),calcSample:()=>snapshot(true),request:requestPreview,calibration:calibrationPreview,batch};
   document.querySelectorAll("[data-action]").forEach(node=>node.onclick=handlers[node.dataset.action]);
   function cancelPending(){
     ++runToken;running=false;
@@ -1821,7 +2355,7 @@ window.ServiceExample = {"schema":"judge-service-result/v1","illustrative":true,
   for(const [buttonId,index,label] of [["sampleA",0,"活动期限案例"],["sampleB",cases.findIndex(x=>x.kind==="采集任务"),"视频采集任务"]]){
     const sample=byId(buttonId);sample.textContent=label;sample.onclick=()=>setSample(index);
   }
-  byId("copy").onclick=async()=>{if(!current)return;const output=JSON.stringify(current,null,2);try{await navigator.clipboard.writeText(output);byId("copyMsg").textContent="已复制当前结果 JSON。"}catch{modal("结果 JSON");const pre=el("textarea");pre.className="jsonText";pre.readOnly=true;pre.value=output;dialogBody.append(pre);pre.select();note(dialogBody,"按 Ctrl+C 复制所选内容。")}};
+  byId("copy").onclick=async()=>{if(!current)return;const output=jsonText(current.rawEnvelope??current);try{await navigator.clipboard.writeText(output);byId("copyMsg").textContent="已复制当前结果 JSON。"}catch{modal("结果 JSON");const pre=jsonEditor("结果 JSON");pre.readOnly=true;pre.value=output;dialogBody.append(pre);pre.select();note(dialogBody,"按 Ctrl+C 复制所选内容。")}};
   refreshRecent();
 })();
 
