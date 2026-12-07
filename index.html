@@ -1,26 +1,170 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>下架率预测 · 本地驾驶舱</title><style>
-:root{color-scheme:light;font:16px/1.55 Inter,"Microsoft YaHei","PingFang SC",sans-serif;color:#1c2332;background:#f7f8fb;--muted:#606b7d;--border:#e0e4ec;--blue:#4a4fec}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse 18% 33% at 16% 55%,#e1d9fb 0,transparent 100%),radial-gradient(ellipse 19% 36% at 68% 45%,#f3e0f5 0,transparent 100%),radial-gradient(ellipse 20% 34% at 82% 89%,#d5ebf8 0,transparent 100%),radial-gradient(ellipse 19% 30% at 23% 100%,#e2f1f3 0,transparent 100%),#f6f7fa;background-attachment:fixed}
-button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit}button:disabled{opacity:.42;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #9699ff;outline-offset:2px}[hidden]{display:none!important}button{border:none;background:none}.bar{height:60px;background:rgba(255,255,255,.95);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 clamp(16px,3vw,48px);gap:34px}.brand{display:flex;align-items:center;gap:8px;padding:0;white-space:nowrap;font-weight:750;font-size:15px}.brand b{background:linear-gradient(145deg,#283d66,#111e39);border-radius:7px;color:#fff;font:italic 750 16px/30px Arial;padding:0 5px;letter-spacing:-2px}.bar nav{display:flex;align-self:stretch;gap:20px}.bar nav button{font-size:14px;color:var(--muted);padding:0 5px}.bar nav .active{border-bottom:2px solid var(--blue);color:#4548b8}.local{margin-left:auto;color:#59558a;background:#f1f0fb;font-size:13px;padding:3px 11px;border-radius:14px;white-space:nowrap}.tools{display:flex;justify-content:flex-end;gap:12px;padding:12px 25px}.tools button,.back,.sectionHead button,.more{color:#566074;font-size:14px}.tools button:hover,.more:hover,.sectionHead button:hover,.back:hover,nav button:hover{color:var(--blue)}.center{width:min(640px,calc(100% - 36px));margin:clamp(32px,9vh,120px) auto 70px}.hero{text-align:center}.mark{width:56px;height:56px;display:grid;place-items:center;border-radius:17px;margin:auto;background:linear-gradient(135deg,#7134d5,#294eff);box-shadow:0 7px 20px #705ae32e}.mark svg{width:33px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}.hero h1{font-size:26px;letter-spacing:-.7px;margin:15px 0 3px}.hero p{font-size:15px;color:var(--muted);margin:0 0 27px}.entry{display:flex;background:#fff;border:1px solid var(--border);padding:6px;gap:8px;border-radius:13px;box-shadow:0 3px 20px #1a294305}.entry:focus-within{border-color:#9890ee}.entry input{border:0;outline:none!important;min-width:0;flex:1;background:transparent;padding:7px 10px;font-size:15px}.primary{border-radius:9px;background:linear-gradient(115deg,#7736cd,#3459f6);color:white;padding:8px 21px;font-weight:650}.more{padding:0;margin:13px 0 0}.panel,.recentRow,.libRow{background:white;border:1px solid var(--border);border-radius:12px}.advanced{display:grid;gap:11px;padding:18px;margin-top:12px}label{display:grid;gap:5px;font-size:14px;color:#424e63}.advanced input,.advanced select,.advanced textarea,.jsonText,.batchText,.searchInput{width:100%;border:1px solid var(--border);border-radius:7px;padding:8px 10px;background:#fff;color:#202839}.examples{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:18px 0 28px;color:var(--muted);font-size:13px}.examples button,.chip{background:#eeeff6;padding:3px 10px;border-radius:12px;color:#45506a}.examples button:hover{background:#e1dffb}.sectionHead,.dialogHead{display:flex;align-items:center;justify-content:space-between;gap:12px}.sectionHead h2{font-size:15px;color:#4c586a;margin:0}.recentRow,.libRow{display:flex;align-items:center;text-align:left;width:100%;gap:10px;padding:8px 12px;margin:6px 0;font-size:14px}.recentRow:hover,.libRow:hover{border-color:#a5a4dc;background:#fdfcff}.recentRow span,.libRow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.recentRow small,.libRow small{font-size:12px;color:var(--muted);white-space:nowrap}.recentRow small:last-child,.libRow small:last-child{margin-left:auto}.recentRow i{font-style:normal;color:#8a93a6}.results{width:min(900px,calc(100% - 32px));margin:10px auto 64px}.results h1{font-size:clamp(21px,3vw,29px);margin:3px 0}.results .sectionHead{align-items:center;margin-top:14px}.results .sectionHead button,.secondary{border:1px solid var(--border);border-radius:8px;background:white;padding:7px 12px;white-space:nowrap}.back{padding:0}.results small,.muted,.meta{color:var(--muted);font-size:14px}.meta{margin:5px 0 18px}.overview{display:grid;grid-template-columns:minmax(185px,1fr) 2.1fr;align-items:center;padding:24px;gap:30px;margin-bottom:16px}.measure{background:#f5f5ff;border:1px solid #e8e6ff;border-radius:12px;padding:17px;text-align:center}.measure>span{font-size:14px;color:#514a87}#prob{font-size:clamp(28px,5vw,52px);font-weight:700;color:#5951d8;letter-spacing:-2px}.outcome{display:flex;gap:8px 32px;flex-wrap:wrap}.outcome strong{display:block}.outcome p{width:100%;margin:6px 0 0;color:#536075;font-size:15px}.detail{padding:18px}.dialogHead h2{margin:0;font-size:21px}.dialogHead button{font-size:25px}.dialogHead{margin-bottom:16px}dialog{width:min(620px,calc(100% - 24px));border:1px solid var(--border);border-radius:16px;padding:24px;max-height:84vh;overflow:auto;color:inherit;box-shadow:0 18px 75px #1825403d}dialog::backdrop{background:#242b4b59;backdrop-filter:blur(3px)}.dialogNote,.msg{font-size:14px;color:#566078}.jsonText,.batchText{resize:vertical;min-height:140px}.jsonText{font:13px/1.5 Consolas,monospace}.dialogActions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:12px 0}.dialogActions button,.dialogActions label{font-size:14px;cursor:pointer}.error,#formMsg{color:#a64034}.dialogBodyList{margin-top:12px}.batchItem{width:100%;display:block;text-align:left;background:#f5f6fb;border-radius:8px;padding:10px 12px;margin:6px 0;overflow-wrap:anywhere}a{color:#444abb}.historyClear{font-size:13px}.searchInput{margin-bottom:8px}.results input{min-width:0}textarea{resize:vertical}#copyMsg{font-size:13px;color:var(--muted)}
-@media(max-width:600px){.bar{gap:10px;height:52px;padding:0 12px}.bar nav{gap:4px}.bar nav button{font-size:12px}.brand{font-size:13px}.local{font-size:11px;padding:2px 5px}.tools{padding:9px 15px}.center{margin-top:40px}.overview{grid-template-columns:1fr;gap:14px;padding:15px}.detail{padding:10px}.results .sectionHead{align-items:flex-start}.recentRow{gap:6px}.recentRow small:last-child{display:none}.examples{gap:6px}.primary{padding:8px 14px}.hero p{font-size:14px}}
-
-.modeBar{display:flex;justify-content:center;gap:4px;margin:18px auto;width:fit-content;background:#e9ebf4;padding:3px;border-radius:10px}.modeBar button{border-radius:8px;padding:6px 17px;color:#546178;font-size:14px}.modeBar button[aria-pressed=true]{background:white;box-shadow:0 1px 6px #27365c16;color:#423eae;font-weight:650}.rawForm{padding:20px;display:grid;gap:14px}.rawHead,.rawFoot{display:flex;justify-content:space-between;align-items:center;gap:12px}.rawHead label{font-weight:650}.textButton{font-size:14px;color:#5045b1;padding:0}.rawGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rawForm input,.rawForm select,.rawForm textarea{width:100%;border:1px solid #d6dce8;border-radius:8px;padding:7px 10px;background:white;color:#26324b;font:inherit}.rawForm textarea{font-size:14px}.rawForm label,.rawForm input,.rawForm select{min-width:0}.rawForm summary{font-size:14px;cursor:pointer;color:#535e75}.rawForm details>div{padding-top:10px}.rawFoot small{color:#68728a;font-size:12px}.rawForm:has(button:disabled){box-shadow:none}#editFlow{margin:0 0 16px}.center:has(#rawForm:not([hidden])){margin-top:clamp(12px,3vh,46px)}.center:has(#rawForm:not([hidden])) .hero p{margin-bottom:10px}.center:has(#rawForm:not([hidden])) .mark{width:46px;height:46px}.center:has(#rawForm:not([hidden])) .hero h1{margin-top:7px}@media(max-width:510px){.rawGrid{grid-template-columns:1fr}.rawForm{padding:14px}}
-@media (min-width: 580px) {
-  .rawBasics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>下架概率研判</title><style>
+:root {
+  color-scheme: light;
+  --ink: #202020;
+  --text: #383838;
+  --muted: #595959;
+  --line: #c3c3c3;
+  --control: #797979;
+  --soft: #ededed;
+  --paper: #ffffff;
+  --page: #f6f6f6;
+  font: 16px/1.55 system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--page);
+  accent-color: var(--ink);
 }
-#linkToFlow { margin-top: 9px; }
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; }
+[hidden] { display: none !important; }
+button, input, select, textarea { color: inherit; font: inherit; }
+button, summary { cursor: pointer; }
+button { background: transparent; border: 0; padding: 0; }
+button:disabled { cursor: default; opacity: .5; }
+a { color: inherit; text-underline-offset: .2em; }
+button:focus-visible, input:focus-visible, select:focus-visible,
+textarea:focus-visible, summary:focus-visible, a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+::selection { color: var(--paper); background: var(--ink); }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+
+.bar {
+  display: flex;
+  align-items: stretch;
+  gap: 24px;
+  padding-inline: clamp(16px, 5vw, 76px);
+  min-height: 52px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--ink);
+}
+.bar nav { display: flex; align-items: stretch; gap: clamp(10px, 3vw, 28px); }
+.bar nav button { border-bottom: 3px solid transparent; padding: 12px 0 9px; color: var(--muted); font-size: 14px; }
+.bar nav .active { color: var(--ink); border-color: currentColor; font-weight: 700; }
+.bar nav button:hover { color: var(--ink); }
+.local { align-self: center; margin-left: auto; color: var(--muted); font-size: 12px; white-space: nowrap; }
+
+main { max-width: 1080px; padding: 16px clamp(16px, 4vw, 52px) 64px; margin-inline: auto; }
+.tools { display: flex; gap: 20px; justify-content: flex-end; }
+.tools button, .back, .sectionHead button, .textButton { color: var(--text); font-size: 14px; }
+.tools button:hover, .back:hover, .sectionHead button:hover, .textButton:hover { text-decoration: underline; }
+.center { max-width: 760px; margin: clamp(14px, 3.5vw, 44px) auto 0; }
+.hero { padding-bottom: 18px; }
+.hero h1, .results h1 {
+  margin: 0;
+  font: 700 clamp(26px, 3.5vw, 38px)/1.3 ui-serif, serif;
+  overflow-wrap: anywhere;
+}
+.hero p { margin: 8px 0 0; color: var(--muted); }
+.modeBar { border-bottom: 1px solid var(--line); display: flex; gap: 18px; margin-bottom: 16px; }
+.modeBar button { color: var(--muted); margin-bottom: -1px; padding: 7px 1px; border-bottom: 2px solid transparent; }
+.modeBar button[aria-pressed="true"] { color: var(--ink); font-weight: 700; border-color: var(--ink); }
+
+.panel, dialog { background: var(--paper); border: 1px solid var(--line); }
+.rawForm { display: grid; gap: 16px; padding: clamp(16px, 3vw, 28px); }
+.rawHead, .rawFoot, .sectionHead, .dialogHead {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+}
+.rawHead label, .sectionHead h2 { font-weight: 700; }
+.rawHead .textButton { text-decoration: underline; text-underline-offset: 3px; }
+.rawGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.rawBasics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+label { display: grid; gap: 5px; color: var(--text); font-size: 14px; }
+.rawForm input, .rawForm select, .rawForm textarea, .entry input, .jsonText, .batchText, .searchInput {
+  width: 100%; min-width: 0; padding: 8px 10px;
+  border: 1px solid var(--control); border-radius: 2px;
+  background: var(--paper); color: var(--ink); font-size: 14px;
+}
+textarea { resize: vertical; }
+.rawForm summary { color: var(--text); font-size: 14px; }
+.rawForm details > div { padding-top: 12px; }
+.rawFoot { border-top: 1px solid var(--line); padding-top: 14px; }
+.rawFoot small, #retainedRefs { color: var(--muted); font-size: 12px; }
 #retainedRefs { overflow-wrap: anywhere; }
+.primary, .secondary, .results .sectionHead button {
+  border: 1px solid var(--ink); border-radius: 2px; padding: 7px 16px; font-weight: 600;
+}
+.primary { background: var(--ink); color: var(--paper); }
+.primary:hover:enabled { background: #404040; }
+.secondary, .results .sectionHead button { background: var(--paper); color: var(--ink); }
+.secondary:hover, .results .sectionHead button:hover { background: var(--soft); }
+.entry { display: flex; gap: 8px; }
+.entry input { flex: 1; }
+#linkToFlow { margin-top: 10px; }
+#formMsg, .error { padding-left: 10px; border-left: 3px solid var(--ink); font-weight: 600; }
+.examples { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 14px; margin: 14px 0 28px; color: var(--muted); font-size: 13px; }
+.examples button { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.sectionHead { border-bottom: 1px solid var(--ink); padding-bottom: 8px; }
+.sectionHead h2 { font-size: 17px; margin: 0; }
+.recentRow, .libRow, .batchItem {
+  display: flex; align-items: center; gap: 10px; text-align: left;
+  width: 100%; padding: 10px 4px;
+  background: transparent; border-bottom: 1px solid var(--line); font-size: 14px;
+}
+.recentRow:hover, .libRow:hover, .batchItem:hover { background: var(--soft); }
+.recentRow small, .libRow small { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.recentRow small:last-child, .libRow small:last-child { margin-left: auto; }
+.recentRow span, .libRow span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.recentRow i { font-style: normal; color: var(--muted); }
+
+.results { margin: 18px auto 0; }
+.results .sectionHead { margin-top: 12px; }
+.results .sectionHead button { flex: none; }
+.results small, .meta { font-size: 13px; color: var(--muted); }
+.meta { margin: 8px 0 18px; overflow-wrap: anywhere; }
+.overview { display: grid; grid-template-columns: minmax(155px, .85fr) 2fr; gap: clamp(16px, 3vw, 32px); margin-bottom: 20px; padding: clamp(16px, 3vw, 25px); }
+.measure { align-self: stretch; display: grid; align-content: center; padding-right: 16px; border-right: 1px solid var(--line); }
+.measure > span { font-size: 14px; color: var(--muted); }
+#prob { font-size: clamp(30px, 5vw, 50px); font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.outcome { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 32px; }
+.outcome strong { display: block; }
+.outcome p { width: 100%; margin: 0; color: var(--text); }
+#editFlow { margin: 12px 0 18px; }
+#copyMsg { font-size: 13px; color: var(--muted); }
+.detail { margin-top: 12px; }
+
+dialog { width: min(620px, calc(100% - 28px)); max-height: 84vh; overflow: auto; padding: clamp(16px, 4vw, 26px); color: var(--ink); }
+dialog::backdrop { background: #00000070; }
+.dialogHead { border-bottom: 1px solid var(--ink); padding-bottom: 12px; margin-bottom: 15px; }
+.dialogHead h2 { margin: 0; font-size: 20px; }
+.dialogHead button { font-size: 24px; line-height: 1; }
+.dialogNote, .msg { color: var(--muted); font-size: 14px; }
+.jsonText, .batchText { min-height: 145px; }
+.jsonText { font-family: ui-monospace, monospace; }
+.dialogActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
+.dialogActions button { font-size: 14px; }
+.searchInput { margin-bottom: 6px; }
+.batchItem { display: block; overflow-wrap: anywhere; }
+
+@media (max-width: 600px) {
+  .bar { gap: 8px; padding-inline: 12px; }
+  .bar nav { gap: 10px; }
+  .bar nav button { font-size: 13px; }
+  .local { font-size: 11px; }
+  .hero { padding-bottom: 10px; }
+  .rawGrid { grid-template-columns: 1fr; }
+  .overview { grid-template-columns: 1fr; }
+  .measure { border: 0; border-bottom: 1px solid var(--line); padding: 0 0 12px; }
+  .recentRow small:last-child { display: none; }
+  .results .sectionHead { align-items: flex-start; }
+}
+@media (max-width: 380px) {
+  .bar { flex-wrap: wrap; }
+  .local { white-space: normal; }
+  .rawHead, .rawFoot { flex-wrap: wrap; }
+}
 
 </style><style>
 .pd-detail {
-  --pd-ink: #20334d;
-  --pd-muted: #586b83;
-  --pd-line: #d9e4ef;
-  --pd-blue: #2860c2;
+  --pd-ink: var(--ink);
+  --pd-muted: var(--muted);
+  --pd-line: var(--line);
   color: var(--pd-ink);
-  background: #fff;
-  border: 1px solid var(--pd-line);
-  border-radius: 12px;
+  background: var(--paper);
+  border: none;
   font: inherit;
   font-size: .9375rem;
   text-align: left;
@@ -34,51 +178,51 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit}bu
   border-bottom: 2px solid transparent; box-shadow: none;
   padding: 12px 4px 10px; min-height: 43px; cursor: pointer; font: inherit; font-weight: 550;
 }
-.pd-tabs .pd-tab[aria-selected="true"] { color: var(--pd-blue); border-bottom-color: var(--pd-blue); }
-.pd-detail :focus-visible { outline: 2px solid #417bdb; outline-offset: 2px; }
+.pd-tabs .pd-tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.pd-detail :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .pd-panel { padding: 18px; }
 .pd-panel[hidden] { display: none !important; }
-.pd-panel .pd-heading { font-size: 1rem; line-height: 1.5; color: #253c57; margin: 0 0 12px; }
+.pd-panel .pd-heading { font-size: 1rem; line-height: 1.5; color: var(--ink); margin: 0 0 12px; }
 .pd-hint { font-size: .8125rem; color: var(--pd-muted); }
 .pd-flow { display: grid; grid-template-columns: minmax(0, 1fr); }
 .pd-flow-node, .pd-merge-title { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; }
-.pd-flow-node { justify-self: center; padding: 5px 14px; border: 1px solid #c4d9ef; background: #f1f6fc; border-radius: 6px; }
-.pd-step { color: #49637e; font-size: .75rem; font-weight: 650; }
-.pd-fork, .pd-join { width: 50%; justify-self: center; position: relative; height: 10px; border-left: 1px solid #97b4d3; border-right: 1px solid #97b4d3; }
-.pd-fork { border-top: 1px solid #97b4d3; margin-top: 8px; }
-.pd-join { border-bottom: 1px solid #97b4d3; margin-bottom: 8px; }
-.pd-fork::after, .pd-join::after { content: ""; width: 1px; height: 8px; position: absolute; left: 50%; background: #97b4d3; }
+.pd-flow-node { justify-self: center; padding: 5px 14px; border: 1px solid var(--control); background: var(--paper); border-radius: 2px; }
+.pd-step { color: var(--muted); font-size: .75rem; font-weight: 650; }
+.pd-fork, .pd-join { width: 50%; justify-self: center; position: relative; height: 10px; border-left: 1px solid var(--control); border-right: 1px dashed var(--control); }
+.pd-fork { border-top: 1px solid var(--control); margin-top: 8px; }
+.pd-join { border-bottom: 1px solid var(--control); margin-bottom: 8px; }
+.pd-fork::after, .pd-join::after { content: ""; width: 1px; height: 8px; position: absolute; left: 50%; background: var(--control); }
 .pd-fork::after { bottom: 100%; }
 .pd-join::after { top: 100%; }
 .pd-branches { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
-.pd-branch { padding: 12px 14px; border-radius: 7px; border: 1px solid #c8dbf4; background: #f4f8ff; overflow-wrap: anywhere; }
-.pd-branch-name { color: #265caa; font-size: 1rem; }
-.pd-branch.pd-special { background: #f7f5ff; border-color: #ddd5ee; }
-.pd-special .pd-branch-name { color: #7047a1; }
+.pd-branch { padding: 12px 14px; border-radius: 2px; border: 1px solid var(--control); background: var(--paper); overflow-wrap: anywhere; }
+.pd-branch-name { color: var(--ink); font-size: 1rem; }
+.pd-branch.pd-special { background: var(--paper); border-style: dashed; }
+
 .pd-branch p, .pd-merge p { margin: 6px 0 0; white-space: pre-wrap; line-height: 1.65; }
-.pd-merge { padding: 11px 14px; background: #f7fafc; border: 1px solid var(--pd-line); border-radius: 7px; overflow-wrap: anywhere; }
+.pd-merge { padding: 11px 14px; background: var(--soft); border: 1px solid var(--pd-line); border-radius: 2px; overflow-wrap: anywhere; }
 .pd-facts, .pd-fields { display: grid; grid-template-columns: minmax(95px, 30%) minmax(0, 1fr); margin: 12px 0 0; }
-.pd-facts dt, .pd-facts dd, .pd-fields dt, .pd-fields dd { font-size: .875rem; overflow-wrap: anywhere; margin: 0; padding: 7px 0; border-top: 1px solid #e5ecf3; }
+.pd-facts dt, .pd-facts dd, .pd-fields dt, .pd-fields dd { font-size: .875rem; overflow-wrap: anywhere; margin: 0; padding: 7px 0; border-top: 1px solid var(--line); }
 .pd-facts dt, .pd-fields dt { color: var(--pd-muted); padding-right: 10px; }
 .pd-prop-tools { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
-.pd-prop-tools .pd-filter { width: min(100%, 340px); flex: 1; margin: 0; border: 1px solid #bbcddd; border-radius: 6px; padding: 8px 11px; background: #fff; color: var(--pd-ink); font: inherit; font-size: .875rem; }
+.pd-prop-tools .pd-filter { width: min(100%, 340px); flex: 1; margin: 0; border: 1px solid var(--control); border-radius: 2px; padding: 8px 11px; background: var(--paper); color: var(--pd-ink); font: inherit; font-size: .875rem; }
 .pd-prop-tools .pd-hint { white-space: nowrap; }
 .pd-groups { margin-top: 14px; display: grid; gap: 8px; }
-.pd-group { border: 1px solid var(--pd-line); border-radius: 6px; }
-.pd-group > summary { display: flex; align-items: center; padding: 8px 12px; cursor: pointer; list-style: none; background: #f8fafc; border-radius: inherit; }
+.pd-group { border: 1px solid var(--pd-line); border-radius: 2px; }
+.pd-group > summary { display: flex; align-items: center; padding: 8px 12px; cursor: pointer; list-style: none; background: var(--page); border-radius: inherit; }
 .pd-group > summary::-webkit-details-marker { display: none; }
-.pd-group > summary::before { content: ""; width: 7px; height: 7px; border-right: 1.5px solid #4d6581; border-bottom: 1.5px solid #4d6581; transform: rotate(-45deg); margin: 0 10px 0 1px; }
+.pd-group > summary::before { content: ""; width: 7px; height: 7px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(-45deg); margin: 0 10px 0 1px; }
 .pd-group[open] > summary::before { transform: rotate(45deg); }
 .pd-group > summary .pd-hint { margin-left: auto; padding-left: 8px; }
 .pd-fields { margin: 0; padding: 0 12px 4px; }
 .pd-fields dd { white-space: pre-wrap; }
 .pd-empty { color: var(--pd-muted); margin: 10px 0; }
-.pd-duration { background: #f3f7fc; padding: 10px 14px; border-radius: 7px; display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-.pd-duration strong { font-variant-numeric: tabular-nums; color: #264b7c; }
+.pd-duration { background: var(--soft); padding: 10px 14px; border-radius: 2px; display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.pd-duration strong { font-variant-numeric: tabular-nums; color: var(--ink); }
 .pd-timings { display: grid; gap: 8px; }
 .pd-time-row { display: grid; grid-template-columns: 6em minmax(0, 1fr) 5em; gap: 10px; align-items: center; font-size: .875rem; }
-.pd-track { display: block; height: 8px; background: #ecf2f8; border-radius: 4px; }
-.pd-bar { display: block; height: 100%; background: #6996ce; border-radius: inherit; }
+.pd-track { display: block; height: 8px; background: var(--soft); border-radius: 0; }
+.pd-bar { display: block; height: 100%; background: var(--ink); border-radius: inherit; }
 .pd-number { text-align: right; font-variant-numeric: tabular-nums; }
 @media (max-width: 600px) {
   .pd-panel { padding: 13px; }
@@ -90,14 +234,12 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit}bu
 
 </style><style>
 .fv-shell {
-  --fv-blue: #4364d7;
-  --fv-purple: #8353bc;
-  --fv-line: #a7b5ce;
+  --fv-line: var(--control);
   padding: 18px;
-  border: 1px solid #dbe2ef;
-  border-radius: 12px;
-  background: #fff;
-  color: #23314a;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
 }
 .fv-header, .fv-detail-meta, .fv-node-top {
   display: flex;
@@ -106,7 +248,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit}bu
 }
 .fv-header { justify-content: space-between; margin-bottom: 14px; }
 .fv-header h2 { margin: 0; font-size: 17px; line-height: 1.4; }
-.fv-tip { color: #61718b; font-size: 12px; }
+.fv-tip { color: var(--muted); font-size: 12px; }
 .fv-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
@@ -118,10 +260,10 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit}bu
   flex-direction: column;
   align-items: center;
   min-width: 0;
-  border: 1px solid #e7ebf3;
-  border-radius: 10px;
+  border: 1px solid var(--line);
+  border-radius: 0;
   padding: 12px;
-  background: #f9fbff;
+  background: var(--page);
 }
 .fv-node {
   display: flex;
@@ -130,30 +272,30 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit}bu
   gap: 8px;
   width: 72%;
   padding: 7px 10px;
-  border: 1px solid #cdd7e8;
-  border-radius: 7px;
-  background: #fff;
-  color: #253751;
+  border: 1px solid var(--control);
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
   line-height: 1.35;
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 .fv-label { font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
-.fv-code { color: #536584; font-size: 11px; font-weight: 650; letter-spacing: .02em; }
-.fv-state { color: #455670; background: #eff3f8; padding: 2px 5px; border-radius: 4px; font-size: 10px; }
+.fv-code { color: var(--muted); font-size: 11px; font-weight: 650; letter-spacing: .02em; }
+.fv-state { color: var(--text); background: var(--soft); padding: 2px 5px; border-radius: 2px; font-size: 10px; }
 .fv-code, .fv-state { line-height: 1.4; }
 .fv-node-top { flex-wrap: wrap; gap: 4px; }
 .fv-branches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 12px; }
 .fv-branches .fv-node { width: 100%; flex-direction: column; align-items: flex-start; gap: 5px; }
-.fv-general, .fv-claims, .fv-merge { border-color: #aec4f8; background: #f2f6ff; }
-.fv-general .fv-code { color: #365ab7; }
-.fv-special { border-color: #d6c2ed; background: #f8f3ff; }
-.fv-special .fv-code { color: #7546ac; }
-.fv-node:hover { border-color: var(--fv-blue); }
-.fv-node[aria-pressed="true"] { outline: 2px solid var(--fv-blue); outline-offset: -1px; }
-.fv-special[aria-pressed="true"] { outline-color: var(--fv-purple); }
-.fv-node:focus-visible { outline: 3px solid #193993; outline-offset: 2px; }
+.fv-general, .fv-claims, .fv-merge { border-color: var(--control); background: var(--paper); }
+.fv-general .fv-code { color: var(--ink); }
+.fv-special { border-color: var(--control); border-style: dashed; background: var(--paper); }
+.fv-special .fv-code { color: var(--ink); }
+.fv-node:hover { border-color: var(--ink); }
+.fv-node[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: -1px; }
+.fv-special[aria-pressed="true"] { outline-color: var(--ink); }
+.fv-node:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .fv-wire { position: relative; flex: none; }
 .fv-down { width: 0; height: 7px; border-left: 1px solid var(--fv-line); }
 .fv-fork, .fv-join { width: calc(50% + 6px); height: 14px; }
@@ -163,62 +305,59 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit}bu
 .fv-join::before { bottom: 0; }
 .fv-fork::after, .fv-join::after {
   height: 8px; left: 0; right: 0;
-  border-left: 1px solid var(--fv-blue); border-right: 1px solid var(--fv-purple);
-  background: linear-gradient(to right, var(--fv-blue) 50%, var(--fv-purple) 50%) no-repeat;
-  background-size: 100% 1px;
+  border-left: 1px solid var(--fv-line); border-right: 1px dashed var(--fv-line);
 }
-.fv-fork::after { bottom: 0; background-position: top; }
-.fv-join::after { top: 0; background-position: bottom; }
+.fv-fork::after { bottom: 0; border-top: 1px solid var(--fv-line); }
+.fv-join::after { top: 0; border-bottom: 1px solid var(--fv-line); }
 .fv-output-wire::after {
-  border-color: var(--fv-line);
-  background-image: linear-gradient(var(--fv-line), var(--fv-line));
+  border-right-style: solid;
 }
 .fv-inspector {
   position: sticky;
   top: 12px;
   min-width: 0;
   padding: 15px;
-  border: 1px solid #dde5f3;
-  border-top: 3px solid var(--fv-blue);
-  border-radius: 8px;
-  background: #fff;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
 }
 .fv-detail-meta { flex-wrap: wrap; gap: 6px; }
-.fv-detail-title { margin: 9px 0 7px; color: #263855; font-size: 15px; }
-.fv-detail-body { margin: 0; color: #42516a; font-size: 13px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
-.fv-elapsed { margin-top: 12px; color: #536584; font-size: 12px; font-variant-numeric: tabular-nums; }
+.fv-detail-title { margin: 9px 0 7px; color: var(--ink); font-size: 15px; }
+.fv-detail-body { margin: 0; color: var(--text); font-size: 13px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.fv-elapsed { margin-top: 12px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .fv-list { margin-top: 9px; }
 .fv-list-body { display: grid; gap: 5px; }
-.fv-claim { border: 1px solid #dbe4f2; border-radius: 6px; background: #fff; }
+.fv-claim { border: 1px solid var(--line); border-radius: 2px; background: var(--paper); }
 .fv-claim > summary {
   display: list-item;
   padding: 7px 8px;
-  color: #344760;
+  color: var(--text);
   font-size: 12px;
   line-height: 1.55;
   cursor: pointer;
   overflow-wrap: anywhere;
 }
-.fv-claim > summary::marker { color: #627eb3; }
+.fv-claim > summary::marker { color: var(--muted); }
 .fv-claim > summary:focus-visible, .fv-list-nav button:focus-visible, .fv-quote:focus-visible {
-  outline: 2px solid #365ab7;
+  outline: 2px solid var(--ink);
   outline-offset: 1px;
 }
 .fv-claim-id {
   margin-right: 6px;
-  color: #365ab7;
+  color: var(--ink);
   font-size: 11px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.fv-claim[open] > summary { background: #f1f5ff; border-radius: 5px 5px 0 0; }
+.fv-claim[open] > summary { background: var(--soft); border-radius: 0; }
 .fv-quote {
   margin: 8px;
   padding-left: 8px;
   max-height: 13em;
   overflow: auto;
-  border-left: 2px solid #aec4f8;
-  color: #273952;
+  border-left: 2px solid var(--control);
+  color: var(--text);
   font-size: 13px;
   line-height: 1.65;
   white-space: pre-wrap;
@@ -228,14 +367,14 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit}bu
   display: grid; grid-template-columns: max-content minmax(0, 1fr);
   gap: 3px 9px; margin: 8px; font-size: 12px;
 }
-.fv-claim-meta dt { color: #61718b; }
-.fv-claim-meta dd { margin: 0; color: #344760; overflow-wrap: anywhere; }
-.fv-origins { margin: 8px; color: #536584; font-size: 12px; }
-.fv-origins > strong { color: #41536f; font-weight: 600; }
+.fv-claim-meta dt { color: var(--muted); }
+.fv-claim-meta dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }
+.fv-origins { margin: 8px; color: var(--muted); font-size: 12px; }
+.fv-origins > strong { color: var(--text); font-weight: 600; }
 .fv-origins .fv-list { margin-top: 2px; }
 .fv-origin { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.fv-list-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 6px; color: #536584; font-size: 11px; }
-.fv-list-nav button { border: 1px solid #d6dfed; border-radius: 4px; background: #f7f9fd; color: #405575; cursor: pointer; padding: 4px 7px; font-size: 12px; }
+.fv-list-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 6px; color: var(--muted); font-size: 11px; }
+.fv-list-nav button { border: 1px solid var(--line); border-radius: 2px; background: var(--page); color: var(--text); cursor: pointer; padding: 4px 7px; font-size: 12px; }
 .fv-list-nav button:disabled { opacity: .5; cursor: default; }
 @media (min-width: 761px) {
   .fv-inspector:has(.fv-list) { max-height: 76vh; overflow: auto; }
@@ -253,15 +392,15 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit}bu
 
 </style></head>
 <body>
-<header class="bar"><button class="brand" data-action="home"><b>DP</b> 研判工作台</button><nav aria-label="驾驶舱"><button data-action="home" class="active">下架率预测</button><button data-action="projects">项目看板</button><button data-action="tasks">分析任务</button></nav><span class="local">虚构数据演示</span></header>
+<header class="bar"><nav aria-label="主导航"><button data-action="home" class="active">下架率预测</button><button data-action="projects">项目看板</button><button data-action="tasks">分析任务</button></nav><span class="local">虚构数据演示</span></header>
 <main><div class="tools"><button data-action="import">导入数据</button><button data-action="batch">批量</button></div>
 <section id="landing" class="center">
-<div class="hero"><div class="mark" aria-hidden="true"><svg viewBox="0 0 36 36"><path d="M6 25a13 13 0 1 1 24 0M18 19l6-7"/><circle cx="18" cy="19" r="1.5"/></svg></div><h1>下架率预测</h1><p id="lead">一次提取主张，分别核验通用与专项规则</p></div>
+<div class="hero"><h1>下架率预测</h1><p id="lead">一次提取主张，分别核验通用与专项规则</p></div>
 <div class="modeBar" role="group" aria-label="分析方式"><button id="rawMode" aria-pressed="true">流程研判</button><button id="linkMode" aria-pressed="false">链接回放</button></div>
 <form id="form">
 <div id="rawForm" class="panel rawForm"><div class="rawHead"><label for="rawBody">待研判原文</label><button type="button" class="textButton" id="fillFlow">填入流程示例</button></div>
 <textarea rows="3" id="rawBody" maxlength="40000" placeholder="粘贴正文，或填入示例查看两路如何核验同一句话"></textarea>
-<div class="rawGrid rawBasics"><label>保护主体<input id="rawSubject" maxlength="120" placeholder="文中要核对的对象" list="subjectList"><datalist id="subjectList"><option>云棠书房</option><option>松屿剧社</option><option>星桥商店</option></datalist></label><label>项目规则<select id="rawTopic"><option value="general">通用规则</option><option value="activity">活动期限 · 演示专项</option></select></label><label>发布来源<select id="rawSource"><option value="unknown">尚未核验</option><option value="ordinary">普通来源（手工确认）</option><option value="restricted">权威媒体或处置受限</option></select></label></div>
+<div class="rawGrid rawBasics"><label>保护主体<input id="rawSubject" maxlength="120" placeholder="文中要核对的对象" list="subjectList"><datalist id="subjectList"><option>主体甲</option><option>主体乙</option><option>主体丙</option></datalist></label><label>项目规则<select id="rawTopic"><option value="general">通用规则</option><option value="activity">活动期限 · 演示专项</option></select></label><label>发布来源<select id="rawSource"><option value="unknown">尚未核验</option><option value="ordinary">普通来源（手工确认）</option><option value="restricted">权威媒体或处置受限</option></select></label></div>
 <label>核验材料<textarea rows="2" id="rawEvidence" maxlength="20000" placeholder="粘贴可与主张比对的活动条款或澄清原文"></textarea></label>
 <details id="rawMore"><summary>来源、标题与观察窗</summary><div class="rawGrid">
 <label>原文链接（选填）<input id="rawUrl" autocomplete="off"></label><label>发布平台<input id="rawPlatform" placeholder="原帖平台"></label>
@@ -285,46 +424,46 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit}bu
   "use strict";
   const cases = [
     {
-      title: "活动截止时间相差两天", subject: "星桥商店", kind: "历史研判",
-      quote: "星桥商店本次活动于2026年12月1日结束。", evidence: "星桥商店本次活动截至2026年12月3日。",
+      title: "活动截止时间相差两天", subject: "主体甲", kind: "历史研判",
+      quote: "主体甲本次活动于2026年12月1日结束。", evidence: "主体甲本次活动截至2026年12月3日。",
       general: "作者直接断言活动在 1 日结束。句中确切表述与所附条款相差两天。",
       special: "演示项目和本次活动匹配，专项条款也指向同一个截止日期。",
       merge: "两路引用同一主张与活动日期规则，合计 2 分，定为中档。",
       probability: 40, grade: "中", action: "人工核对活动条款", sample: "虚构 7 日样本 k/n = 9/20，m = 10，base = 0.30。"
     },
     {
-      title: "延期消息属于读者提问", subject: "云棠书房", kind: "历史研判",
-      quote: "读者问：“云棠书房的共读会要延期了吗？”", evidence: "帖子只记录读者的问题。",
+      title: "延期消息属于读者提问", subject: "主体乙", kind: "历史研判",
+      quote: "读者问：“主体乙的共读会要延期了吗？”", evidence: "帖子只记录读者的问题。",
       general: "原句有疑问标记，发言人是读者，作者没有声称活动已经延期。",
       special: "共读会专题匹配，缺少可核对的具体延期日期。",
       merge: "两路线索均回到同一个问句，排除事实断言计分。", grade: "无", action: "仅关注"
     },
     {
-      title: "排队经历的实际指向", subject: "松屿剧社", kind: "历史研判",
-      quote: "我去松屿剧社看戏，批评的是那位插队的观众。", evidence: "上下文将行为人限定为观众。",
-      general: "剧社是地点，插队行为的指向是观众。", special: "演出服务专项关注剧社承诺，原句没有提及该类承诺。",
+      title: "排队经历的实际指向", subject: "主体丙", kind: "历史研判",
+      quote: "我去看主体丙组织的演出，批评的是那位插队的观众。", evidence: "上下文将行为人限定为观众。",
+      general: "主体丙在句中是活动组织方，插队的行为人是观众。", special: "演出服务专项核对组织方的承诺，原句没有提及该类承诺。",
       merge: "保留原句和第三方指向，本例给出仅关注的建议。", grade: "无", action: "仅关注"
     },
     {
-      title: "活动价格缺少原始条款", subject: "星桥商店", kind: "历史研判",
-      quote: "星桥商店这次的赠品要另外付费。", evidence: "只有评论截图，未提供赠品价格条款。",
+      title: "活动价格缺少原始条款", subject: "主体甲", kind: "历史研判",
+      quote: "主体甲这次的赠品要另外付费。", evidence: "只有评论截图，未提供赠品价格条款。",
       general: "评论含有可以核实的价格主张，支持材料不足。", special: "需要活动期间、适用商品和赠品条款版本。",
       merge: "原句候选保留待核，材料补齐后可重新核验。", grade: "待核", action: "补活动条款"
     },
     {
-      title: "海报截图尚待补采", subject: "云棠书房", kind: "采集失败",
+      title: "海报截图尚待补采", subject: "主体乙", kind: "采集失败",
       quote: "原文缺失", evidence: "合成任务只有链接，正文与图片均缺失。",
       general: "原始材料缺失，未提取主张。", special: "专题核验依赖的海报未取得。",
       merge: "入口记录为待补采，下游没有计分项。", grade: "未定档", action: "待补原文"
     },
     {
-      title: "视频字幕待核发言人", subject: "松屿剧社", kind: "采集任务",
+      title: "视频字幕待核发言人", subject: "主体丙", kind: "采集任务",
       quote: "字幕片段：“下周加演一场。”", evidence: "合成字幕保留了 4–6 秒的位置，缺少发言人标注。",
       general: "语音转写可定位，发言人待核。", special: "加演计划需要对应正式公告与节目单。",
       merge: "采集任务保留字幕和位置，尚无冻结的研判结果。", grade: "未定档", action: "核对发言人"
     },
     {
-      title: "观察窗到期前的状态记录", subject: "云棠书房", kind: "处置记录",
+      title: "观察窗到期前的状态记录", subject: "主体乙", kind: "处置记录",
       quote: "共读会报名入口已更新。", evidence: "仅有第 3 天页面快照，缺少第 7 天的有效监测。",
       general: "留存文字和采集时间，可供后续对账。", special: "观察窗与材料完整度独立核验。",
       merge: "第 3 天观测仅作过程记录，7 日校准仍待到期。", grade: "未定档", action: "等待观察窗到期"
@@ -340,13 +479,13 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit}bu
       {name: "估计口径", fields: [["概率依据", c.sample || "本例缺少匹配的校准样本。"], ["数据来源", "公开演示用虚构材料"]]}
     ];
     return {...c, id, project, url: "https://example.org/fixtures/" + id,
-      platform: "演示社区", probability: c.probability ?? null, interval: null,
+      platform: "平台甲", probability: c.probability ?? null, interval: null,
       sample: c.sample || "本例无概率估计", summary: "虚构案例。" + c.merge, modelSeconds: null, groups};
   })};
 })();
 
 </script><script>
-window.DemoExample = {"schema":"judge-demo/v1","example":"虚构演示。项目、原文、规则、参数及各项数量仅用于本地计算。","prediction_at":"2026-12-01T10:00:00+08:00","window_days":7,"scenario":"活动规则核验","project":{"id":"DEMO-P01","name":"星桥演示项目（虚构）","subject":"星桥商店","topic_id":"DEMO-T01","topic_name":"演示活动截止时间","rights_holder":"演示用主体","source":"模拟项目驾驶舱记录"},"task":{"id":"DEMO-A01","collection_entry":"api","status":"done","strategy":"演示文本采集","collected_at":"2026-12-01T09:30:00+08:00","requested_evidence":["原文","活动细则"],"multimodal":{"ocr":"未请求","asr":"未请求","frames":"未请求"},"source":"模拟分析任务台记录"},"content":{"platform":"演示社区","title":"星桥商店活动时间讨论（虚构样例）","url":"https://example.org/judge-demo/activity","author":"演示用户甲","topic_id":"DEMO-T01","type":"图文","source_type":"原创"},"snapshot":{"id":"DEMO-S01","evidence_cutoff_at":"2026-12-01T09:55:00+08:00","assets":[{"id":"post","version":"article-v1","available_at":"2026-12-01T09:30:00+08:00","status":"done","text":"星桥商店活动今天结束。"},{"id":"terms","version":"terms-v1","available_at":"2026-12-01T09:35:00+08:00","status":"done","text":"本次活动延续至十二月三日。"}]},"claims":[{"id":"C1","version":"claims-v1","available_at":"2026-12-01T09:56:00+08:00","speaker":"演示用户甲","target":"星桥商店","stance":"assertion","anchor":{"asset_id":"post","asset_version":"article-v1","start_cp":0,"end_cp":11,"quote":"星桥商店活动今天结束。"}}],"general_candidates":[{"claim_id":"C1","claim_version":"claims-v1","available_at":"2026-12-01T09:57:00+08:00","dimension":"活动事实","canonical_rule_id":"DEMO-R1","rule_version":"rules-v1","review":"verified","reason":"演示正文明确断言已到截止日，所附活动细则显示尚未截止。","evidence":{"asset_id":"terms","version":"terms-v1","quote":"本次活动延续至十二月三日。"}}],"special_candidates":[{"project_id":"DEMO-P01","topic_id":"DEMO-T01","claim_id":"C1","claim_version":"claims-v1","available_at":"2026-12-01T09:57:00+08:00","dimension":"活动事实","canonical_rule_id":"DEMO-R1","rule_version":"rules-v1","review":"verified","reason":"项目专题匹配，同一句话对应同一活动规则，与通用线合并。","evidence":{"asset_id":"terms","version":"terms-v1","quote":"本次活动延续至十二月三日。"}}],"grading":{"version":"demo-grading-v1","published_at":"2026-11-25T09:00:00+08:00","rules":[{"id":"DEMO-R1","dimension":"活动事实","points":2,"version":"rules-v1","available_at":"2026-11-25T09:00:00+08:00"}],"thresholds":[{"min":0,"grade":"无"},{"min":1,"grade":"低"},{"min":2,"grade":"中"},{"min":4,"grade":"高"},{"min":6,"grade":"极高"}]},"calibration":{"version":"demo-params-v1","published_at":"2026-11-29T10:00:00+08:00","rows":[{"platform":"演示社区","grade":"中","window_days":7,"scenario":null,"k":9,"n":20,"base":0.3,"m":10}]}};
+window.DemoExample = {"schema":"judge-demo/v1","example":"虚构演示。项目、原文、规则、参数及各项数量仅用于本地计算。","prediction_at":"2026-12-01T10:00:00+08:00","window_days":7,"scenario":"活动规则核验","project":{"id":"DEMO-P01","name":"示例项目 01","subject":"主体甲","topic_id":"DEMO-T01","topic_name":"演示活动截止时间","rights_holder":"演示用主体","source":"虚构项目记录"},"task":{"id":"DEMO-A01","collection_entry":"api","status":"done","strategy":"演示文本采集","collected_at":"2026-12-01T09:30:00+08:00","requested_evidence":["原文","活动细则"],"multimodal":{"ocr":"未请求","asr":"未请求","frames":"未请求"},"source":"模拟分析任务台记录"},"content":{"platform":"平台甲","title":"主体甲活动时间讨论（虚构样例）","url":"https://example.org/judge-demo/activity","author":"演示用户甲","topic_id":"DEMO-T01","type":"图文","source_type":"原创"},"snapshot":{"id":"DEMO-S01","evidence_cutoff_at":"2026-12-01T09:55:00+08:00","assets":[{"id":"post","version":"article-v1","available_at":"2026-12-01T09:30:00+08:00","status":"done","text":"主体甲活动今天结束。"},{"id":"terms","version":"terms-v1","available_at":"2026-12-01T09:35:00+08:00","status":"done","text":"本次活动延续至十二月三日。"}]},"claims":[{"id":"C1","version":"claims-v1","available_at":"2026-12-01T09:56:00+08:00","speaker":"演示用户甲","target":"主体甲","stance":"assertion","anchor":{"asset_id":"post","asset_version":"article-v1","start_cp":0,"end_cp":10,"quote":"主体甲活动今天结束。"}}],"general_candidates":[{"claim_id":"C1","claim_version":"claims-v1","available_at":"2026-12-01T09:57:00+08:00","dimension":"活动事实","canonical_rule_id":"DEMO-R1","rule_version":"rules-v1","review":"verified","reason":"演示正文明确断言已到截止日，所附活动细则显示尚未截止。","evidence":{"asset_id":"terms","version":"terms-v1","quote":"本次活动延续至十二月三日。"}}],"special_candidates":[{"project_id":"DEMO-P01","topic_id":"DEMO-T01","claim_id":"C1","claim_version":"claims-v1","available_at":"2026-12-01T09:57:00+08:00","dimension":"活动事实","canonical_rule_id":"DEMO-R1","rule_version":"rules-v1","review":"verified","reason":"项目专题匹配，同一句话对应同一活动规则，与通用线合并。","evidence":{"asset_id":"terms","version":"terms-v1","quote":"本次活动延续至十二月三日。"}}],"grading":{"version":"demo-grading-v1","published_at":"2026-11-25T09:00:00+08:00","rules":[{"id":"DEMO-R1","dimension":"活动事实","points":2,"version":"rules-v1","available_at":"2026-11-25T09:00:00+08:00"}],"thresholds":[{"min":0,"grade":"无"},{"min":1,"grade":"低"},{"min":2,"grade":"中"},{"min":4,"grade":"高"},{"min":6,"grade":"极高"}]},"calibration":{"version":"demo-params-v1","published_at":"2026-11-29T10:00:00+08:00","rows":[{"platform":"平台甲","grade":"中","window_days":7,"scenario":null,"k":9,"n":20,"base":0.3,"m":10}]}};
 /* Local, versioned import contract. All decisions use the supplied frozen inputs. */
 (() => {
   "use strict";
@@ -551,10 +690,10 @@ window.DemoExample = {"schema":"judge-demo/v1","example":"虚构演示。项目�
   "use strict";
 
   const example = Object.freeze({
-    url: "https://example.org/judge-demo/activity", title: "星桥商店活动时间讨论（虚构样例）",
-    body: "星桥商店本次活动于2026年12月1日结束。\n读者问：“星桥商店本次活动于2026年12月1日结束吗？”\n我觉得星桥商店本次活动很有意思。",
-    subject: "星桥商店", author: "演示用户甲", platform: "演示社区", source: "ordinary",
-    context: "星桥商店本次活动截至2026年12月3日。", windowDays: 7, topic: "activity",
+    url: "https://example.org/judge-demo/activity", title: "主体甲活动时间讨论（虚构样例）",
+    body: "主体甲本次活动于2026年12月1日结束。\n读者问：“主体甲本次活动于2026年12月1日结束吗？”\n我觉得主体甲本次活动很有意思。",
+    subject: "主体甲", author: "演示用户甲", platform: "平台甲", source: "ordinary",
+    context: "主体甲本次活动截至2026年12月3日。", windowDays: 7, topic: "activity",
     transcript: "", ocr: "", referenceFiles: Object.freeze([])
   });
   const assetNames = {title:"标题", body:"正文", transcript:"ASR 转写", ocr:"OCR 文字", terms:"投前参考材料"};
@@ -658,7 +797,7 @@ window.DemoExample = {"schema":"judge-demo/v1","example":"虚构演示。项目�
     // statement and its reference, including when they use different notation.
     function deadline(value) {
       const sentence=value.trim().replace(/[ \t\u3000]/gu,"").replace(/[。.！!]$/u,"");
-      const prefix=/^星桥商店(?:的)?(?:本次|本期|此次|这次)活动/u.exec(sentence);
+      const prefix=/^主体甲(?:的)?(?:本次|本期|此次|这次)活动/u.exec(sentence);
       if (!prefix) return null;
       const predicate=sentence.slice(prefix[0].length);
       const dates=predicate.match(/20\d{2}(?:年\d{1,2}月\d{1,2}日|-\d{1,2}-\d{1,2}|\/\d{1,2}\/\d{1,2})/gu);
@@ -675,13 +814,13 @@ window.DemoExample = {"schema":"judge-demo/v1","example":"虚构演示。项目�
     const referenceDate = reference ? deadline(reference.text) : null;
     const datesByClaim = new Map();
     for (const c of claims) {
-      if (c.target!=="星桥商店" || c.stance!=="assertion") continue;
+      if (c.target!=="主体甲" || c.stance!=="assertion") continue;
       const date=deadline(c.quote);
       if (date!==null) datesByClaim.set(c.id,date);
     }
     const conflictingDates=new Set(datesByClaim.values()).size>1;
     const firstClaimByDate=new Map();
-    if (specific && !scope) notes.push("本次主体、平台或专题未匹配已装载的星桥活动规则，保留通用线结果。");
+    if (specific && !scope) notes.push("本次主体、平台或专题未匹配已装载的示例活动规则，保留通用线结果。");
     for (const c of claims) {
       if (specific && !scope) break;
       const prefix = c.id + " · ";
@@ -780,7 +919,7 @@ window.DemoExample = {"schema":"judge-demo/v1","example":"虚构演示。项目�
       {id:"probability",label:"下架概率校准",status:"未估计",detail:reason},
       {id:"trace",label:"留痕与监测回流",status:"本地留痕",detail:"入口分流记录已随本次结果保留。1 / 3 / 7 / 30 天监测尚未接入。"}
     ];
-    return {id:"LOCAL-"+s.id,project:isDemoProject(s)?"星桥演示项目（虚构）":"本地原文研判",subject:s.subject||"主体待补",
+    return {id:"LOCAL-"+s.id,project:isDemoProject(s)?"示例项目 01":"本地原文研判",subject:s.subject||"主体待补",
       platform:s.platform||"平台待补",title:s.assets.find(a=>a.id==="title")?.text||"来源核验记录",url:s.url,kind:"本地计算",
       summary:reason,grade:"未定档",probability:null,interval:null,sample:reason,action,general:reason,special:reason,
       merge:"无待汇合分支。",modelSeconds:null,flowMode:"入口分流",flowClaims:[],flowSteps:steps,
@@ -822,7 +961,7 @@ window.DemoExample = {"schema":"judge-demo/v1","example":"虚构演示。项目�
       附件名:s.files,附件说明:"文件名只作索引，计分依据取自投前参考材料正文。"};
     const payload={
       schema:"judge-demo/v1",prediction_at:at,window_days:s.windowDays,scenario:scope?"活动规则核验":null,
-      project:{id:generalScope?"DEMO-P01":"LOCAL-PROJECT",name:generalScope?"星桥演示项目（虚构）":"本地原文研判",subject:s.subject||"主体待补",topic:s.topic},
+      project:{id:generalScope?"DEMO-P01":"LOCAL-PROJECT",name:generalScope?"示例项目 01":"本地原文研判",subject:s.subject||"主体待补",topic:s.topic},
       task:metadata,content:{title:title || inputContent[0]?.text.slice(0,64) || "待补原文",platform:s.platform||"平台待补",author:s.author,url:s.url,topic_id:scope?"DEMO-T01":null},
       snapshot:{id:s.id,evidence_cutoff_at:s.at,assets:s.assets},claims,general_candidates:general.rows,special_candidates:special.rows,grading,calibration
     };
@@ -1560,7 +1699,7 @@ window.DemoExample = {"schema":"judge-demo/v1","example":"虚构演示。项目�
     }finally{if(token===runToken){running=false;updateButtons()}}
   };
   switchMode("raw");
-  for(const [buttonId,index,label] of [["sampleA",0,"星桥活动期限"],["sampleB",cases.findIndex(x=>x.kind==="采集任务"),"视频采集任务"]]){
+  for(const [buttonId,index,label] of [["sampleA",0,"活动期限案例"],["sampleB",cases.findIndex(x=>x.kind==="采集任务"),"视频采集任务"]]){
     const sample=byId(buttonId);sample.textContent=label;sample.onclick=()=>setSample(index);
   }
   byId("copy").onclick=async()=>{if(!current)return;const output=JSON.stringify(current,null,2);try{await navigator.clipboard.writeText(output);byId("copyMsg").textContent="已复制当前结果 JSON。"}catch{modal("结果 JSON");const pre=el("textarea");pre.className="jsonText";pre.readOnly=true;pre.value=output;dialogBody.append(pre);pre.select();note(dialogBody,"按 Ctrl+C 复制所选内容。")}};
