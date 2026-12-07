@@ -1,0 +1,1570 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>下架率预测 · 本地驾驶舱</title><style>
+:root{color-scheme:light;font:16px/1.55 Inter,"Microsoft YaHei","PingFang SC",sans-serif;color:#1c2332;background:#f7f8fb;--muted:#606b7d;--border:#e0e4ec;--blue:#4a4fec}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse 18% 33% at 16% 55%,#e1d9fb 0,transparent 100%),radial-gradient(ellipse 19% 36% at 68% 45%,#f3e0f5 0,transparent 100%),radial-gradient(ellipse 20% 34% at 82% 89%,#d5ebf8 0,transparent 100%),radial-gradient(ellipse 19% 30% at 23% 100%,#e2f1f3 0,transparent 100%),#f6f7fa;background-attachment:fixed}
+button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit}button:disabled{opacity:.42;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #9699ff;outline-offset:2px}[hidden]{display:none!important}button{border:none;background:none}.bar{height:60px;background:rgba(255,255,255,.95);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 clamp(16px,3vw,48px);gap:34px}.brand{display:flex;align-items:center;gap:8px;padding:0;white-space:nowrap;font-weight:750;font-size:15px}.brand b{background:linear-gradient(145deg,#283d66,#111e39);border-radius:7px;color:#fff;font:italic 750 16px/30px Arial;padding:0 5px;letter-spacing:-2px}.bar nav{display:flex;align-self:stretch;gap:20px}.bar nav button{font-size:14px;color:var(--muted);padding:0 5px}.bar nav .active{border-bottom:2px solid var(--blue);color:#4548b8}.local{margin-left:auto;color:#59558a;background:#f1f0fb;font-size:13px;padding:3px 11px;border-radius:14px;white-space:nowrap}.tools{display:flex;justify-content:flex-end;gap:12px;padding:12px 25px}.tools button,.back,.sectionHead button,.more{color:#566074;font-size:14px}.tools button:hover,.more:hover,.sectionHead button:hover,.back:hover,nav button:hover{color:var(--blue)}.center{width:min(640px,calc(100% - 36px));margin:clamp(32px,9vh,120px) auto 70px}.hero{text-align:center}.mark{width:56px;height:56px;display:grid;place-items:center;border-radius:17px;margin:auto;background:linear-gradient(135deg,#7134d5,#294eff);box-shadow:0 7px 20px #705ae32e}.mark svg{width:33px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}.hero h1{font-size:26px;letter-spacing:-.7px;margin:15px 0 3px}.hero p{font-size:15px;color:var(--muted);margin:0 0 27px}.entry{display:flex;background:#fff;border:1px solid var(--border);padding:6px;gap:8px;border-radius:13px;box-shadow:0 3px 20px #1a294305}.entry:focus-within{border-color:#9890ee}.entry input{border:0;outline:none!important;min-width:0;flex:1;background:transparent;padding:7px 10px;font-size:15px}.primary{border-radius:9px;background:linear-gradient(115deg,#7736cd,#3459f6);color:white;padding:8px 21px;font-weight:650}.more{padding:0;margin:13px 0 0}.panel,.recentRow,.libRow{background:white;border:1px solid var(--border);border-radius:12px}.advanced{display:grid;gap:11px;padding:18px;margin-top:12px}label{display:grid;gap:5px;font-size:14px;color:#424e63}.advanced input,.advanced select,.advanced textarea,.jsonText,.batchText,.searchInput{width:100%;border:1px solid var(--border);border-radius:7px;padding:8px 10px;background:#fff;color:#202839}.examples{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:18px 0 28px;color:var(--muted);font-size:13px}.examples button,.chip{background:#eeeff6;padding:3px 10px;border-radius:12px;color:#45506a}.examples button:hover{background:#e1dffb}.sectionHead,.dialogHead{display:flex;align-items:center;justify-content:space-between;gap:12px}.sectionHead h2{font-size:15px;color:#4c586a;margin:0}.recentRow,.libRow{display:flex;align-items:center;text-align:left;width:100%;gap:10px;padding:8px 12px;margin:6px 0;font-size:14px}.recentRow:hover,.libRow:hover{border-color:#a5a4dc;background:#fdfcff}.recentRow span,.libRow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.recentRow small,.libRow small{font-size:12px;color:var(--muted);white-space:nowrap}.recentRow small:last-child,.libRow small:last-child{margin-left:auto}.recentRow i{font-style:normal;color:#8a93a6}.results{width:min(900px,calc(100% - 32px));margin:10px auto 64px}.results h1{font-size:clamp(21px,3vw,29px);margin:3px 0}.results .sectionHead{align-items:center;margin-top:14px}.results .sectionHead button,.secondary{border:1px solid var(--border);border-radius:8px;background:white;padding:7px 12px;white-space:nowrap}.back{padding:0}.results small,.muted,.meta{color:var(--muted);font-size:14px}.meta{margin:5px 0 18px}.overview{display:grid;grid-template-columns:minmax(185px,1fr) 2.1fr;align-items:center;padding:24px;gap:30px;margin-bottom:16px}.measure{background:#f5f5ff;border:1px solid #e8e6ff;border-radius:12px;padding:17px;text-align:center}.measure>span{font-size:14px;color:#514a87}#prob{font-size:clamp(28px,5vw,52px);font-weight:700;color:#5951d8;letter-spacing:-2px}.outcome{display:flex;gap:8px 32px;flex-wrap:wrap}.outcome strong{display:block}.outcome p{width:100%;margin:6px 0 0;color:#536075;font-size:15px}.detail{padding:18px}.dialogHead h2{margin:0;font-size:21px}.dialogHead button{font-size:25px}.dialogHead{margin-bottom:16px}dialog{width:min(620px,calc(100% - 24px));border:1px solid var(--border);border-radius:16px;padding:24px;max-height:84vh;overflow:auto;color:inherit;box-shadow:0 18px 75px #1825403d}dialog::backdrop{background:#242b4b59;backdrop-filter:blur(3px)}.dialogNote,.msg{font-size:14px;color:#566078}.jsonText,.batchText{resize:vertical;min-height:140px}.jsonText{font:13px/1.5 Consolas,monospace}.dialogActions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:12px 0}.dialogActions button,.dialogActions label{font-size:14px;cursor:pointer}.error,#formMsg{color:#a64034}.dialogBodyList{margin-top:12px}.batchItem{width:100%;display:block;text-align:left;background:#f5f6fb;border-radius:8px;padding:10px 12px;margin:6px 0;overflow-wrap:anywhere}a{color:#444abb}.historyClear{font-size:13px}.searchInput{margin-bottom:8px}.results input{min-width:0}textarea{resize:vertical}#copyMsg{font-size:13px;color:var(--muted)}
+@media(max-width:600px){.bar{gap:10px;height:52px;padding:0 12px}.bar nav{gap:4px}.bar nav button{font-size:12px}.brand{font-size:13px}.local{font-size:11px;padding:2px 5px}.tools{padding:9px 15px}.center{margin-top:40px}.overview{grid-template-columns:1fr;gap:14px;padding:15px}.detail{padding:10px}.results .sectionHead{align-items:flex-start}.recentRow{gap:6px}.recentRow small:last-child{display:none}.examples{gap:6px}.primary{padding:8px 14px}.hero p{font-size:14px}}
+
+.modeBar{display:flex;justify-content:center;gap:4px;margin:18px auto;width:fit-content;background:#e9ebf4;padding:3px;border-radius:10px}.modeBar button{border-radius:8px;padding:6px 17px;color:#546178;font-size:14px}.modeBar button[aria-pressed=true]{background:white;box-shadow:0 1px 6px #27365c16;color:#423eae;font-weight:650}.rawForm{padding:20px;display:grid;gap:14px}.rawHead,.rawFoot{display:flex;justify-content:space-between;align-items:center;gap:12px}.rawHead label{font-weight:650}.textButton{font-size:14px;color:#5045b1;padding:0}.rawGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rawForm input,.rawForm select,.rawForm textarea{width:100%;border:1px solid #d6dce8;border-radius:8px;padding:7px 10px;background:white;color:#26324b;font:inherit}.rawForm textarea{font-size:14px}.rawForm label,.rawForm input,.rawForm select{min-width:0}.rawForm summary{font-size:14px;cursor:pointer;color:#535e75}.rawForm details>div{padding-top:10px}.rawFoot small{color:#68728a;font-size:12px}.rawForm:has(button:disabled){box-shadow:none}#editFlow{margin:0 0 16px}.center:has(#rawForm:not([hidden])){margin-top:clamp(12px,3vh,46px)}.center:has(#rawForm:not([hidden])) .hero p{margin-bottom:10px}.center:has(#rawForm:not([hidden])) .mark{width:46px;height:46px}.center:has(#rawForm:not([hidden])) .hero h1{margin-top:7px}@media(max-width:510px){.rawGrid{grid-template-columns:1fr}.rawForm{padding:14px}}
+@media (min-width: 580px) {
+  .rawBasics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+#linkToFlow { margin-top: 9px; }
+#retainedRefs { overflow-wrap: anywhere; }
+
+</style><style>
+.pd-detail {
+  --pd-ink: #20334d;
+  --pd-muted: #586b83;
+  --pd-line: #d9e4ef;
+  --pd-blue: #2860c2;
+  color: var(--pd-ink);
+  background: #fff;
+  border: 1px solid var(--pd-line);
+  border-radius: 12px;
+  font: inherit;
+  font-size: .9375rem;
+  text-align: left;
+  line-height: 1.65;
+  min-width: 0;
+}
+.pd-detail *, .pd-detail *::before, .pd-detail *::after { box-sizing: border-box; }
+.pd-tabs { display: flex; gap: 14px; padding: 0 18px; border-bottom: 1px solid var(--pd-line); }
+.pd-tabs .pd-tab {
+  background: none; color: var(--pd-muted); border: none; border-radius: 0;
+  border-bottom: 2px solid transparent; box-shadow: none;
+  padding: 12px 4px 10px; min-height: 43px; cursor: pointer; font: inherit; font-weight: 550;
+}
+.pd-tabs .pd-tab[aria-selected="true"] { color: var(--pd-blue); border-bottom-color: var(--pd-blue); }
+.pd-detail :focus-visible { outline: 2px solid #417bdb; outline-offset: 2px; }
+.pd-panel { padding: 18px; }
+.pd-panel[hidden] { display: none !important; }
+.pd-panel .pd-heading { font-size: 1rem; line-height: 1.5; color: #253c57; margin: 0 0 12px; }
+.pd-hint { font-size: .8125rem; color: var(--pd-muted); }
+.pd-flow { display: grid; grid-template-columns: minmax(0, 1fr); }
+.pd-flow-node, .pd-merge-title { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; }
+.pd-flow-node { justify-self: center; padding: 5px 14px; border: 1px solid #c4d9ef; background: #f1f6fc; border-radius: 6px; }
+.pd-step { color: #49637e; font-size: .75rem; font-weight: 650; }
+.pd-fork, .pd-join { width: 50%; justify-self: center; position: relative; height: 10px; border-left: 1px solid #97b4d3; border-right: 1px solid #97b4d3; }
+.pd-fork { border-top: 1px solid #97b4d3; margin-top: 8px; }
+.pd-join { border-bottom: 1px solid #97b4d3; margin-bottom: 8px; }
+.pd-fork::after, .pd-join::after { content: ""; width: 1px; height: 8px; position: absolute; left: 50%; background: #97b4d3; }
+.pd-fork::after { bottom: 100%; }
+.pd-join::after { top: 100%; }
+.pd-branches { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.pd-branch { padding: 12px 14px; border-radius: 7px; border: 1px solid #c8dbf4; background: #f4f8ff; overflow-wrap: anywhere; }
+.pd-branch-name { color: #265caa; font-size: 1rem; }
+.pd-branch.pd-special { background: #f7f5ff; border-color: #ddd5ee; }
+.pd-special .pd-branch-name { color: #7047a1; }
+.pd-branch p, .pd-merge p { margin: 6px 0 0; white-space: pre-wrap; line-height: 1.65; }
+.pd-merge { padding: 11px 14px; background: #f7fafc; border: 1px solid var(--pd-line); border-radius: 7px; overflow-wrap: anywhere; }
+.pd-facts, .pd-fields { display: grid; grid-template-columns: minmax(95px, 30%) minmax(0, 1fr); margin: 12px 0 0; }
+.pd-facts dt, .pd-facts dd, .pd-fields dt, .pd-fields dd { font-size: .875rem; overflow-wrap: anywhere; margin: 0; padding: 7px 0; border-top: 1px solid #e5ecf3; }
+.pd-facts dt, .pd-fields dt { color: var(--pd-muted); padding-right: 10px; }
+.pd-prop-tools { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.pd-prop-tools .pd-filter { width: min(100%, 340px); flex: 1; margin: 0; border: 1px solid #bbcddd; border-radius: 6px; padding: 8px 11px; background: #fff; color: var(--pd-ink); font: inherit; font-size: .875rem; }
+.pd-prop-tools .pd-hint { white-space: nowrap; }
+.pd-groups { margin-top: 14px; display: grid; gap: 8px; }
+.pd-group { border: 1px solid var(--pd-line); border-radius: 6px; }
+.pd-group > summary { display: flex; align-items: center; padding: 8px 12px; cursor: pointer; list-style: none; background: #f8fafc; border-radius: inherit; }
+.pd-group > summary::-webkit-details-marker { display: none; }
+.pd-group > summary::before { content: ""; width: 7px; height: 7px; border-right: 1.5px solid #4d6581; border-bottom: 1.5px solid #4d6581; transform: rotate(-45deg); margin: 0 10px 0 1px; }
+.pd-group[open] > summary::before { transform: rotate(45deg); }
+.pd-group > summary .pd-hint { margin-left: auto; padding-left: 8px; }
+.pd-fields { margin: 0; padding: 0 12px 4px; }
+.pd-fields dd { white-space: pre-wrap; }
+.pd-empty { color: var(--pd-muted); margin: 10px 0; }
+.pd-duration { background: #f3f7fc; padding: 10px 14px; border-radius: 7px; display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.pd-duration strong { font-variant-numeric: tabular-nums; color: #264b7c; }
+.pd-timings { display: grid; gap: 8px; }
+.pd-time-row { display: grid; grid-template-columns: 6em minmax(0, 1fr) 5em; gap: 10px; align-items: center; font-size: .875rem; }
+.pd-track { display: block; height: 8px; background: #ecf2f8; border-radius: 4px; }
+.pd-bar { display: block; height: 100%; background: #6996ce; border-radius: inherit; }
+.pd-number { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) {
+  .pd-panel { padding: 13px; }
+  .pd-tabs { gap: 12px; padding: 0 12px; }
+  .pd-branches { gap: 7px; }
+  .pd-branch { padding: 8px; }
+  .pd-facts, .pd-fields { grid-template-columns: minmax(75px, 34%) minmax(0, 1fr); }
+}
+
+</style><style>
+.fv-shell {
+  --fv-blue: #4364d7;
+  --fv-purple: #8353bc;
+  --fv-line: #a7b5ce;
+  padding: 18px;
+  border: 1px solid #dbe2ef;
+  border-radius: 12px;
+  background: #fff;
+  color: #23314a;
+}
+.fv-header, .fv-detail-meta, .fv-node-top {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.fv-header { justify-content: space-between; margin-bottom: 14px; }
+.fv-header h2 { margin: 0; font-size: 17px; line-height: 1.4; }
+.fv-tip { color: #61718b; font-size: 12px; }
+.fv-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  gap: 16px;
+  align-items: start;
+}
+.fv-chart {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  border: 1px solid #e7ebf3;
+  border-radius: 10px;
+  padding: 12px;
+  background: #f9fbff;
+}
+.fv-node {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 72%;
+  padding: 7px 10px;
+  border: 1px solid #cdd7e8;
+  border-radius: 7px;
+  background: #fff;
+  color: #253751;
+  line-height: 1.35;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.fv-label { font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
+.fv-code { color: #536584; font-size: 11px; font-weight: 650; letter-spacing: .02em; }
+.fv-state { color: #455670; background: #eff3f8; padding: 2px 5px; border-radius: 4px; font-size: 10px; }
+.fv-code, .fv-state { line-height: 1.4; }
+.fv-node-top { flex-wrap: wrap; gap: 4px; }
+.fv-branches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 12px; }
+.fv-branches .fv-node { width: 100%; flex-direction: column; align-items: flex-start; gap: 5px; }
+.fv-general, .fv-claims, .fv-merge { border-color: #aec4f8; background: #f2f6ff; }
+.fv-general .fv-code { color: #365ab7; }
+.fv-special { border-color: #d6c2ed; background: #f8f3ff; }
+.fv-special .fv-code { color: #7546ac; }
+.fv-node:hover { border-color: var(--fv-blue); }
+.fv-node[aria-pressed="true"] { outline: 2px solid var(--fv-blue); outline-offset: -1px; }
+.fv-special[aria-pressed="true"] { outline-color: var(--fv-purple); }
+.fv-node:focus-visible { outline: 3px solid #193993; outline-offset: 2px; }
+.fv-wire { position: relative; flex: none; }
+.fv-down { width: 0; height: 7px; border-left: 1px solid var(--fv-line); }
+.fv-fork, .fv-join { width: calc(50% + 6px); height: 14px; }
+.fv-fork::before, .fv-join::before, .fv-fork::after, .fv-join::after { content: ""; position: absolute; }
+.fv-fork::before, .fv-join::before { left: 50%; height: 6px; border-left: 1px solid var(--fv-line); }
+.fv-fork::before { top: 0; }
+.fv-join::before { bottom: 0; }
+.fv-fork::after, .fv-join::after {
+  height: 8px; left: 0; right: 0;
+  border-left: 1px solid var(--fv-blue); border-right: 1px solid var(--fv-purple);
+  background: linear-gradient(to right, var(--fv-blue) 50%, var(--fv-purple) 50%) no-repeat;
+  background-size: 100% 1px;
+}
+.fv-fork::after { bottom: 0; background-position: top; }
+.fv-join::after { top: 0; background-position: bottom; }
+.fv-output-wire::after {
+  border-color: var(--fv-line);
+  background-image: linear-gradient(var(--fv-line), var(--fv-line));
+}
+.fv-inspector {
+  position: sticky;
+  top: 12px;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid #dde5f3;
+  border-top: 3px solid var(--fv-blue);
+  border-radius: 8px;
+  background: #fff;
+}
+.fv-detail-meta { flex-wrap: wrap; gap: 6px; }
+.fv-detail-title { margin: 9px 0 7px; color: #263855; font-size: 15px; }
+.fv-detail-body { margin: 0; color: #42516a; font-size: 13px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.fv-elapsed { margin-top: 12px; color: #536584; font-size: 12px; font-variant-numeric: tabular-nums; }
+.fv-list { margin-top: 9px; }
+.fv-list-body { display: grid; gap: 5px; }
+.fv-claim { border: 1px solid #dbe4f2; border-radius: 6px; background: #fff; }
+.fv-claim > summary {
+  display: list-item;
+  padding: 7px 8px;
+  color: #344760;
+  font-size: 12px;
+  line-height: 1.55;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.fv-claim > summary::marker { color: #627eb3; }
+.fv-claim > summary:focus-visible, .fv-list-nav button:focus-visible, .fv-quote:focus-visible {
+  outline: 2px solid #365ab7;
+  outline-offset: 1px;
+}
+.fv-claim-id {
+  margin-right: 6px;
+  color: #365ab7;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.fv-claim[open] > summary { background: #f1f5ff; border-radius: 5px 5px 0 0; }
+.fv-quote {
+  margin: 8px;
+  padding-left: 8px;
+  max-height: 13em;
+  overflow: auto;
+  border-left: 2px solid #aec4f8;
+  color: #273952;
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.fv-claim-meta {
+  display: grid; grid-template-columns: max-content minmax(0, 1fr);
+  gap: 3px 9px; margin: 8px; font-size: 12px;
+}
+.fv-claim-meta dt { color: #61718b; }
+.fv-claim-meta dd { margin: 0; color: #344760; overflow-wrap: anywhere; }
+.fv-origins { margin: 8px; color: #536584; font-size: 12px; }
+.fv-origins > strong { color: #41536f; font-weight: 600; }
+.fv-origins .fv-list { margin-top: 2px; }
+.fv-origin { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.fv-list-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 6px; color: #536584; font-size: 11px; }
+.fv-list-nav button { border: 1px solid #d6dfed; border-radius: 4px; background: #f7f9fd; color: #405575; cursor: pointer; padding: 4px 7px; font-size: 12px; }
+.fv-list-nav button:disabled { opacity: .5; cursor: default; }
+@media (min-width: 761px) {
+  .fv-inspector:has(.fv-list) { max-height: 76vh; overflow: auto; }
+}
+@media (max-width: 760px) {
+  .fv-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .fv-inspector { position: static; }
+  .fv-shell { padding: 12px; }
+  .fv-chart { padding: 10px; }
+}
+@media (max-width: 420px) {
+  .fv-node { width: 88%; padding: 6px 7px; }
+  .fv-tip { font-size: 11px; }
+}
+
+</style></head>
+<body>
+<header class="bar"><button class="brand" data-action="home"><b>DP</b> 研判工作台</button><nav aria-label="驾驶舱"><button data-action="home" class="active">下架率预测</button><button data-action="projects">项目看板</button><button data-action="tasks">分析任务</button></nav><span class="local">虚构数据演示</span></header>
+<main><div class="tools"><button data-action="import">导入数据</button><button data-action="batch">批量</button></div>
+<section id="landing" class="center">
+<div class="hero"><div class="mark" aria-hidden="true"><svg viewBox="0 0 36 36"><path d="M6 25a13 13 0 1 1 24 0M18 19l6-7"/><circle cx="18" cy="19" r="1.5"/></svg></div><h1>下架率预测</h1><p id="lead">一次提取主张，分别核验通用与专项规则</p></div>
+<div class="modeBar" role="group" aria-label="分析方式"><button id="rawMode" aria-pressed="true">流程研判</button><button id="linkMode" aria-pressed="false">链接回放</button></div>
+<form id="form">
+<div id="rawForm" class="panel rawForm"><div class="rawHead"><label for="rawBody">待研判原文</label><button type="button" class="textButton" id="fillFlow">填入流程示例</button></div>
+<textarea rows="3" id="rawBody" maxlength="40000" placeholder="粘贴正文，或填入示例查看两路如何核验同一句话"></textarea>
+<div class="rawGrid rawBasics"><label>保护主体<input id="rawSubject" maxlength="120" placeholder="文中要核对的对象" list="subjectList"><datalist id="subjectList"><option>云棠书房</option><option>松屿剧社</option><option>星桥商店</option></datalist></label><label>项目规则<select id="rawTopic"><option value="general">通用规则</option><option value="activity">活动期限 · 演示专项</option></select></label><label>发布来源<select id="rawSource"><option value="unknown">尚未核验</option><option value="ordinary">普通来源（手工确认）</option><option value="restricted">权威媒体或处置受限</option></select></label></div>
+<label>核验材料<textarea rows="2" id="rawEvidence" maxlength="20000" placeholder="粘贴可与主张比对的活动条款或澄清原文"></textarea></label>
+<details id="rawMore"><summary>来源、标题与观察窗</summary><div class="rawGrid">
+<label>原文链接（选填）<input id="rawUrl" autocomplete="off"></label><label>发布平台<input id="rawPlatform" placeholder="原帖平台"></label>
+<label>标题<input id="rawTitle" maxlength="1000"></label><label>发言账号<input id="rawAuthor" maxlength="200"></label>
+<label>观察窗<select id="rawWindow"><option value="7">7 日</option><option value="30">30 日</option></select></label>
+<label>已有语音转写（ASR）<textarea id="rawAsr" rows="2" maxlength="20000"></textarea></label><label>已有图中文字（OCR）<textarea id="rawOcr" rows="2" maxlength="20000"></textarea></label><label>参考附件（仅记录文件名）<input type="file" multiple id="refs"><small id="retainedRefs"></small></label></div></details>
+<div class="rawFoot"><small>本地规则提取 · 实时 AI 未接入</small><button type="submit" class="primary" id="runFlow" disabled>开始研判</button></div></div>
+<div id="linkForm" hidden><div class="entry"><input id="url" aria-label="内容链接" autocomplete="off" placeholder="粘贴内容链接"><button class="primary" id="analyze" type="submit" disabled><span aria-hidden="true">✧</span> 分析</button></div><button class="textButton" type="button" id="linkToFlow">补充原文，按流程研判</button></div>
+<p id="formMsg" role="status" hidden></p></form>
+<div class="examples"><span>示例回放</span><button id="sampleA"></button><button id="sampleB"></button><button data-action="calcSample">快照试算</button></div>
+<div class="sectionHead"><h2 id="recentHeading">虚构案例</h2><button data-action="cases">全部案例</button></div><div id="recent"></div>
+</section>
+<section class="results" id="result" hidden><button class="back" data-action="home">‹ 返回预测</button><div class="sectionHead"><div><small id="resultKind"></small><h1 id="resultTitle"></h1></div><button id="copy">复制 JSON</button></div><div id="resultMeta" class="meta"></div>
+<div class="panel overview"><div class="measure"><span id="probLabel">下架概率</span><div id="prob"></div><small id="range"></small></div><div class="outcome"><div><small>内容档位</small><strong id="grade"></strong></div><div><small id="actionLabel">建议动作</small><strong id="action"></strong></div><p id="summary"></p></div></div>
+<div id="flowTrace" hidden></div><button id="editFlow" class="secondary" hidden>修改原文并重跑</button>
+<div class="panel detail" id="detail"></div><p id="copyMsg" role="status"></p></section></main>
+<dialog id="dialog"><div class="dialogHead"><h2 id="dialogTitle"></h2><button type="button" id="close" aria-label="关闭">×</button></div><div id="dialogBody"></div></dialog>
+<script>
+// All seven fixtures were written for this public demo.
+(() => {
+  "use strict";
+  const cases = [
+    {
+      title: "活动截止时间相差两天", subject: "星桥商店", kind: "历史研判",
+      quote: "星桥商店本次活动于2026年12月1日结束。", evidence: "星桥商店本次活动截至2026年12月3日。",
+      general: "作者直接断言活动在 1 日结束。句中确切表述与所附条款相差两天。",
+      special: "演示项目和本次活动匹配，专项条款也指向同一个截止日期。",
+      merge: "两路引用同一主张与活动日期规则，合计 2 分，定为中档。",
+      probability: 40, grade: "中", action: "人工核对活动条款", sample: "虚构 7 日样本 k/n = 9/20，m = 10，base = 0.30。"
+    },
+    {
+      title: "延期消息属于读者提问", subject: "云棠书房", kind: "历史研判",
+      quote: "读者问：“云棠书房的共读会要延期了吗？”", evidence: "帖子只记录读者的问题。",
+      general: "原句有疑问标记，发言人是读者，作者没有声称活动已经延期。",
+      special: "共读会专题匹配，缺少可核对的具体延期日期。",
+      merge: "两路线索均回到同一个问句，排除事实断言计分。", grade: "无", action: "仅关注"
+    },
+    {
+      title: "排队经历的实际指向", subject: "松屿剧社", kind: "历史研判",
+      quote: "我去松屿剧社看戏，批评的是那位插队的观众。", evidence: "上下文将行为人限定为观众。",
+      general: "剧社是地点，插队行为的指向是观众。", special: "演出服务专项关注剧社承诺，原句没有提及该类承诺。",
+      merge: "保留原句和第三方指向，本例给出仅关注的建议。", grade: "无", action: "仅关注"
+    },
+    {
+      title: "活动价格缺少原始条款", subject: "星桥商店", kind: "历史研判",
+      quote: "星桥商店这次的赠品要另外付费。", evidence: "只有评论截图，未提供赠品价格条款。",
+      general: "评论含有可以核实的价格主张，支持材料不足。", special: "需要活动期间、适用商品和赠品条款版本。",
+      merge: "原句候选保留待核，材料补齐后可重新核验。", grade: "待核", action: "补活动条款"
+    },
+    {
+      title: "海报截图尚待补采", subject: "云棠书房", kind: "采集失败",
+      quote: "原文缺失", evidence: "合成任务只有链接，正文与图片均缺失。",
+      general: "原始材料缺失，未提取主张。", special: "专题核验依赖的海报未取得。",
+      merge: "入口记录为待补采，下游没有计分项。", grade: "未定档", action: "待补原文"
+    },
+    {
+      title: "视频字幕待核发言人", subject: "松屿剧社", kind: "采集任务",
+      quote: "字幕片段：“下周加演一场。”", evidence: "合成字幕保留了 4–6 秒的位置，缺少发言人标注。",
+      general: "语音转写可定位，发言人待核。", special: "加演计划需要对应正式公告与节目单。",
+      merge: "采集任务保留字幕和位置，尚无冻结的研判结果。", grade: "未定档", action: "核对发言人"
+    },
+    {
+      title: "观察窗到期前的状态记录", subject: "云棠书房", kind: "处置记录",
+      quote: "共读会报名入口已更新。", evidence: "仅有第 3 天页面快照，缺少第 7 天的有效监测。",
+      general: "留存文字和采集时间，可供后续对账。", special: "观察窗与材料完整度独立核验。",
+      merge: "第 3 天观测仅作过程记录，7 日校准仍待到期。", grade: "未定档", action: "等待观察窗到期"
+    }
+  ];
+
+  window.PredictData = {cases: cases.map((c, i) => {
+    const id = "EX-" + String(i + 1).padStart(3, "0");
+    const project = c.subject + "（虚构项目）";
+    const groups = [
+      {name: "示例材料", fields: [["样例编号", id], ["项目", project], ["原句", c.quote], ["核验材料", c.evidence]]},
+      {name: "核验明细", fields: [["通用线", c.general], ["专项线", c.special], ["汇合结论", c.merge]]},
+      {name: "估计口径", fields: [["概率依据", c.sample || "本例缺少匹配的校准样本。"], ["数据来源", "公开演示用虚构材料"]]}
+    ];
+    return {...c, id, project, url: "https://example.org/fixtures/" + id,
+      platform: "演示社区", probability: c.probability ?? null, interval: null,
+      sample: c.sample || "本例无概率估计", summary: "虚构案例。" + c.merge, modelSeconds: null, groups};
+  })};
+})();
+
+</script><script>
+window.DemoExample = {"schema":"judge-demo/v1","example":"虚构演示。项目、原文、规则、参数及各项数量仅用于本地计算。","prediction_at":"2026-12-01T10:00:00+08:00","window_days":7,"scenario":"活动规则核验","project":{"id":"DEMO-P01","name":"星桥演示项目（虚构）","subject":"星桥商店","topic_id":"DEMO-T01","topic_name":"演示活动截止时间","rights_holder":"演示用主体","source":"模拟项目驾驶舱记录"},"task":{"id":"DEMO-A01","collection_entry":"api","status":"done","strategy":"演示文本采集","collected_at":"2026-12-01T09:30:00+08:00","requested_evidence":["原文","活动细则"],"multimodal":{"ocr":"未请求","asr":"未请求","frames":"未请求"},"source":"模拟分析任务台记录"},"content":{"platform":"演示社区","title":"星桥商店活动时间讨论（虚构样例）","url":"https://example.org/judge-demo/activity","author":"演示用户甲","topic_id":"DEMO-T01","type":"图文","source_type":"原创"},"snapshot":{"id":"DEMO-S01","evidence_cutoff_at":"2026-12-01T09:55:00+08:00","assets":[{"id":"post","version":"article-v1","available_at":"2026-12-01T09:30:00+08:00","status":"done","text":"星桥商店活动今天结束。"},{"id":"terms","version":"terms-v1","available_at":"2026-12-01T09:35:00+08:00","status":"done","text":"本次活动延续至十二月三日。"}]},"claims":[{"id":"C1","version":"claims-v1","available_at":"2026-12-01T09:56:00+08:00","speaker":"演示用户甲","target":"星桥商店","stance":"assertion","anchor":{"asset_id":"post","asset_version":"article-v1","start_cp":0,"end_cp":11,"quote":"星桥商店活动今天结束。"}}],"general_candidates":[{"claim_id":"C1","claim_version":"claims-v1","available_at":"2026-12-01T09:57:00+08:00","dimension":"活动事实","canonical_rule_id":"DEMO-R1","rule_version":"rules-v1","review":"verified","reason":"演示正文明确断言已到截止日，所附活动细则显示尚未截止。","evidence":{"asset_id":"terms","version":"terms-v1","quote":"本次活动延续至十二月三日。"}}],"special_candidates":[{"project_id":"DEMO-P01","topic_id":"DEMO-T01","claim_id":"C1","claim_version":"claims-v1","available_at":"2026-12-01T09:57:00+08:00","dimension":"活动事实","canonical_rule_id":"DEMO-R1","rule_version":"rules-v1","review":"verified","reason":"项目专题匹配，同一句话对应同一活动规则，与通用线合并。","evidence":{"asset_id":"terms","version":"terms-v1","quote":"本次活动延续至十二月三日。"}}],"grading":{"version":"demo-grading-v1","published_at":"2026-11-25T09:00:00+08:00","rules":[{"id":"DEMO-R1","dimension":"活动事实","points":2,"version":"rules-v1","available_at":"2026-11-25T09:00:00+08:00"}],"thresholds":[{"min":0,"grade":"无"},{"min":1,"grade":"低"},{"min":2,"grade":"中"},{"min":4,"grade":"高"},{"min":6,"grade":"极高"}]},"calibration":{"version":"demo-params-v1","published_at":"2026-11-29T10:00:00+08:00","rows":[{"platform":"演示社区","grade":"中","window_days":7,"scenario":null,"k":9,"n":20,"base":0.3,"m":10}]}};
+/* Local, versioned import contract. All decisions use the supplied frozen inputs. */
+(() => {
+  "use strict";
+
+  const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
+  const hasText = value => typeof value === "string" && value.trim() !== "";
+  const finite = value => typeof value === "number" && Number.isFinite(value);
+  const format = value => isObject(value) || Array.isArray(value) ? JSON.stringify(value, null, 2) : value;
+  const group = (name, data) => ({name, fields: Object.entries(data).map(([key, value]) => [key, format(value)])});
+
+  // Require an explicit timezone so two browsers agree on the frozen evidence boundary.
+  function timestamp(value) {
+    if (!hasText(value) || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)) return NaN;
+    return Date.parse(value);
+  }
+
+  function inTime(value, cutoff) {
+    return timestamp(value) <= cutoff;
+  }
+
+  function primaryKey(items, label) {
+    const result = new Map();
+    for (const item of items) {
+      if (!isObject(item) || !hasText(item.id) || result.has(item.id)) throw Error(label + "含缺失或重复的 id");
+      result.set(item.id, item);
+    }
+    return result;
+  }
+
+  function eligibleSource(asset, cutoff) {
+    return asset?.status === "done" && hasText(asset.version) && hasText(asset.text) && inTime(asset.available_at, cutoff);
+  }
+
+  function checkAnchor(claim, state) {
+    const anchor = claim.anchor;
+    const asset = state.assets.get(anchor?.asset_id);
+    if (!eligibleSource(asset, state.cutoff) || !hasText(anchor?.asset_version) || anchor.asset_version !== asset.version) return "原始材料缺失、迟到或版本不匹配";
+    const {start_cp: start, end_cp: end, quote} = anchor;
+    if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end <= start || !hasText(quote)) return "原句定位不完整";
+    if (!state.assetCharacters.has(asset.id)) state.assetCharacters.set(asset.id, Array.from(asset.text));
+    const chars = state.assetCharacters.get(asset.id);
+    if (end > chars.length || chars.slice(start, end).join("") !== quote) return "原句与快照字符位置不一致";
+    return "";
+  }
+
+  function inspectBranch(name, candidates, state) {
+    const lines = [];
+    for (const row of candidates) {
+      if (!isObject(row)) throw Error(name + "的候选项须为对象");
+      const claim = state.claims.get(row.claim_id);
+      const key = JSON.stringify([row.claim_id, row.dimension, row.canonical_rule_id]);
+      const label = [row.claim_id, row.canonical_rule_id].map(value => hasText(value) ? value : "未提供").join(" / ");
+      const note = reason => lines.push(label + " · " + reason);
+      const pending = reason => {state.pending.add(reason); note("待核：" + reason);};
+      if (name === "专项线") {
+        if (!hasText(row.project_id)) { pending("专项缺项目标识"); continue; }
+        if (row.project_id !== state.project.id) { note("项目不适用"); continue; }
+        if (row.topic_id != null && row.topic_id !== state.content.topic_id) {
+          if (!hasText(state.content.topic_id)) pending("内容缺专题标识");
+          else note("专题不适用");
+          continue;
+        }
+      }
+      if (!claim || !hasText(row.dimension) || !hasText(row.canonical_rule_id)) { pending("候选规则或所引主张缺失"); continue; }
+      if (row.claim_version !== claim.version || !inTime(row.available_at,state.prediction)) {
+        pending("分支核验迟到、缺时间或引用了不同的主张版本"); continue;
+      }
+      if (!hasText(claim.speaker) || !hasText(claim.target) || !hasText(claim.stance)) { pending("发言归属或语境缺失"); continue; }
+      const issue = checkAnchor(claim, state);
+      if (issue) { pending(issue); continue; }
+      if (claim.target !== state.project.subject || ["quotation","negated","clarification","opinion"].includes(claim.stance)) {
+        note("排除：" + (claim.target !== state.project.subject ? "指向其他主体" : "转引、否定、澄清或观点"));
+        continue;
+      }
+      if (claim.stance !== "assertion") { pending("主张语境未确认"); continue; }
+      const rule = state.rules.get(row.canonical_rule_id);
+      if (!rule || rule.dimension !== row.dimension || !hasText(rule.version) || row.rule_version !== rule.version ||
+          !inTime(rule.available_at, state.prediction) || !finite(rule.points) || rule.points < 0) {
+        pending("计分规则未发布、缺失或版本不匹配"); continue;
+      }
+      if (!hasText(row.reason) || !["verified","excluded"].includes(row.review)) { pending("缺少核验结论或理由"); continue; }
+      if (row.review === "verified") {
+        const ref = row.evidence;
+        const asset = state.assets.get(ref?.asset_id);
+        if (!eligibleSource(asset, state.cutoff) || !hasText(ref?.version) || ref.version !== asset.version ||
+            !hasText(ref.quote) || !asset.text.includes(ref.quote)) {
+          pending("支持材料缺失、迟到或引用不符"); continue;
+        }
+      }
+      const previous = state.ledger.get(key);
+      if (previous && previous.review !== row.review) {
+        previous.review = "conflict";
+        previous.分数 = null;
+        previous.理由 = "两路结论冲突，暂停计分";
+        pending("两路对同一主张规则的采纳结论冲突"); continue;
+      }
+      const points = row.review === "verified" ? rule.points : 0;
+      if (!previous) state.ledger.set(key, {主张: claim.id, 维度: row.dimension, 规则: rule.id, review: row.review, 分数: points, 理由: row.reason});
+      else state.duplicateCount++;
+      note((previous ? "与已有规则去重" : row.review === "verified" ? "采纳" : "排除") + " · " + row.reason);
+    }
+    return lines.length ? lines.join("；") : "本次已返回空候选清单";
+  }
+
+  function chooseGrade(score, grading) {
+    if (!Array.isArray(grading.thresholds) || !grading.thresholds.length) return null;
+    const rows = grading.thresholds.slice();
+    if (rows.some(row => !isObject(row) || !hasText(row.grade) || !finite(row.min) || row.min < 0)) return null;
+    if (new Set(rows.map(row => row.grade)).size !== rows.length || new Set(rows.map(row => row.min)).size !== rows.length) return null;
+    rows.sort((a,b) => b.min - a.min);
+    if (rows[rows.length - 1].min !== 0) return null;
+    return rows.find(row => score >= row.min)?.grade ?? null;
+  }
+
+  function calibrate(payload, grade, prediction) {
+    const cal = payload.calibration;
+    if (![7,30].includes(payload.window_days)) return {reason:"需要明确选择 7 日或 30 日观察窗"};
+    if (!isObject(cal) || !hasText(cal.version) || !inTime(cal.published_at, prediction) || !Array.isArray(cal.rows)) {
+      return {reason:"预测时缺少已发布的参数快照"};
+    }
+    const match = cal.rows.filter(row => isObject(row) && row.platform === payload.content.platform &&
+      row.grade === grade && row.window_days === payload.window_days);
+    const exact = hasText(payload.scenario) ? match.filter(row => row.scenario === payload.scenario) : [];
+    const rows = exact.length ? exact : match.filter(row => row.scenario === null);
+    if (rows.length !== 1) return {reason: rows.length ? "同一分组存在重复参数行" : "没有匹配平台、档位与观察窗的参数行"};
+    const row = rows[0];
+    if (!Number.isSafeInteger(row.n) || row.n <= 0 || !Number.isSafeInteger(row.k) || row.k < 0 || row.k > row.n ||
+        !finite(row.base) || row.base < 0 || row.base > 1 || !finite(row.m) || row.m < 0) {
+      return {reason:"无有效成熟样本或 k、n、base、m 不完整",row};
+    }
+    const probability = 100 * ((row.k + row.m * row.base) / (row.n + row.m));
+    return {row, probability: Math.round(probability * 100) / 100,
+      layer: exact.length ? "平台 × 内容档 × 场景" : "平台 × 内容档"};
+  }
+
+  function evaluate(payload) {
+    if (!isObject(payload) || payload.schema !== "judge-demo/v1") throw Error("请选择 schema 为 judge-demo/v1 的单条 JSON 对象");
+    const {project, task, content, snapshot, grading} = payload;
+    if (![project,task,content,snapshot].every(isObject)) throw Error("导入数据需要 project、task、content 和 snapshot 对象");
+    if (![project.id,project.name,project.subject,content.platform,content.title,snapshot.id].every(hasText)) {
+      throw Error("需要项目 ID、名称、保护主体、内容标题、发布平台及快照 ID");
+    }
+    const prediction = timestamp(payload.prediction_at);
+    const cutoff = timestamp(snapshot.evidence_cutoff_at);
+    const state = {claims:primaryKey(Array.isArray(payload.claims) ? payload.claims : [],"主张"),
+      assets:primaryKey(Array.isArray(snapshot.assets) ? snapshot.assets : [],"材料"),
+      rules:primaryKey(Array.isArray(grading?.rules) ? grading.rules : [],"规则"),
+      project,content,cutoff,prediction,ledger:new Map(),assetCharacters:new Map(),pending:new Set(),duplicateCount:0};
+    if (!Number.isFinite(prediction) || !Number.isFinite(cutoff) || cutoff > prediction) state.pending.add("冻结或预测时间缺失、顺序错误");
+    if (payload.first_submitted_at != null && !(prediction <= timestamp(payload.first_submitted_at))) state.pending.add("预测晚于首次提交或提交时间不可解析");
+    if (!Array.from(state.assets.values()).some(a => eligibleSource(a,cutoff))) state.pending.add("没有可用的投前材料");
+    if (!state.claims.size) state.pending.add("缺少共享主张清单");
+    for (const claim of state.claims.values()) {
+      if (!hasText(claim.version) || !inTime(claim.available_at,prediction)) state.pending.add("主张版本缺失或预测时尚不可用");
+      const issue = checkAnchor(claim,state);
+      if (issue) state.pending.add(issue);
+    }
+    if (!isObject(grading) || !hasText(grading.version) || !inTime(grading.published_at,prediction)) state.pending.add("计分版本尚未发布或未提供");
+    const inspect = (name, candidates) => {
+      if (Array.isArray(candidates)) return inspectBranch(name,candidates,state);
+      state.pending.add(name + "缺少候选核验结果");
+      return "未返回该路候选清单";
+    };
+    const general = inspect("通用线", payload.general_candidates);
+    const special = inspect("专项线", payload.special_candidates);
+    const score = Array.from(state.ledger.values()).filter(row => row.review === "verified").reduce((sum, row) => sum + row.分数, 0);
+    let grade = null;
+    if (!state.pending.size) {
+      grade = chooseGrade(score,grading);
+      if (!grade) state.pending.add("缺少覆盖零分起点的有效定档阈值");
+    }
+    const outcome = grade ? calibrate(payload,grade,prediction) : {reason:Array.from(state.pending).join("；")};
+    const probability = outcome.probability ?? null;
+    const row = outcome.row;
+    const merge = "采纳 " + [...state.ledger.values()].filter(r => r.review === "verified").length + " 个唯一计分键，重复 " +
+      state.duplicateCount + " 次。" + (state.pending.size ? "待核：" + [...state.pending].join("；") : "总分 " + score + "，内容档为" + grade + "。");
+    return {
+      id:"LOCAL-" + snapshot.id, project:project.name, subject:project.subject,
+      platform:content.platform, title:content.title, url:hasText(content.url) ? content.url : "",
+      kind:"本地计算", summary:probability === null ? "未估计。" + outcome.reason : "按导入的冻结材料、规则和已发布参数计算。",
+      grade:grade ?? "待核", probability, interval:null,
+      sample:probability === null ? outcome.reason : outcome.layer + "，" + payload.window_days + " 日，k/n = " + row.k + "/" + row.n,
+      action:state.pending.size ? "补证或待核" : score > 0 ? "待人工核验" : "仅关注",
+      general,special,merge,modelSeconds:null,
+      groups:[
+        group("项目与处置", project),group("分析任务",task),group("原文与来源",content),
+        group("冻结材料",snapshot),group("共享主张",{claims:payload.claims}),
+        group("计分审计",{规则版本:grading?.version,核验阈值:grading?.thresholds,采纳与排除:[...state.ledger.values()],待核:[...state.pending],合计分数:grade ? score : null}),
+        group("概率校准",{预测时间:payload.prediction_at,观察窗:payload.window_days,参数版本:payload.calibration?.version,
+          发布时间:payload.calibration?.published_at,匹配行:row,采用层级:outcome.layer,概率公式:"100 × (k + m × base) / (n + m)",
+          区间:"导入契约未提供经验证区间",结果:probability === null ? outcome.reason : probability + "%"}),
+      ]
+    };
+  }
+  window.PredictAdapter = Object.freeze({evaluate});
+})();
+
+</script><script>
+/* Browser-only raw text pipeline. Evidence, rule decisions and parameter versions
+   stay with the record. The small installed ruleset is for a fictional activity. */
+(() => {
+  "use strict";
+
+  const example = Object.freeze({
+    url: "https://example.org/judge-demo/activity", title: "星桥商店活动时间讨论（虚构样例）",
+    body: "星桥商店本次活动于2026年12月1日结束。\n读者问：“星桥商店本次活动于2026年12月1日结束吗？”\n我觉得星桥商店本次活动很有意思。",
+    subject: "星桥商店", author: "演示用户甲", platform: "演示社区", source: "ordinary",
+    context: "星桥商店本次活动截至2026年12月3日。", windowDays: 7, topic: "activity",
+    transcript: "", ocr: "", referenceFiles: Object.freeze([])
+  });
+  const assetNames = {title:"标题", body:"正文", transcript:"ASR 转写", ocr:"OCR 文字", terms:"投前参考材料"};
+  const stanceNames = {assertion:"直接陈述",quotation:"转引",negated:"否定",clarification:"澄清",opinion:"个人观点",question:"疑问",unknown:"归属待核"};
+  const sourceNames = {ordinary:"普通来源",restricted:"受限来源",unknown:"来源待核"};
+  const now = () => performance.now();
+  const group = (name, fields) => ({name, fields});
+  let sequence = 0;
+
+  function snapshotInput(raw, at, id) {
+    const text = key => typeof raw[key] === "string" ? raw[key] : "";
+    const assets = Object.entries({title:text("title"),body:text("body"),transcript:text("transcript"),ocr:text("ocr"),terms:text("context")})
+      .filter(([,value]) => value.trim())
+      .map(([key,value]) => Object.freeze({id:key, version:id + "-" + key, available_at:at, status:"done", text:value}));
+    if (assets.some(asset => asset.text.length > 80000))
+      throw Error("单个原文字段超过本地演示的 8 万字符上限。请按文章分条运行。");
+    const source = Object.hasOwn(sourceNames, raw.source) ? raw.source : "unknown";
+    return Object.freeze({id, at, assets:Object.freeze(assets), source, url:text("url").trim(), subject:text("subject").trim(),
+      author:text("author").trim(), platform:text("platform").trim(), topic:raw.topic === "activity" ? "activity" : "general",
+      windowDays:Number(raw.windowDays), files:Object.freeze(Array.isArray(raw.referenceFiles) ? raw.referenceFiles.filter(file => typeof file === "string").slice() : [])});
+  }
+
+  function inspectStance(quote) {
+    if (/[?？]|是否|是真的吗/.test(quote)) return "question";
+    if (/澄清|辟谣|更正/.test(quote)) return "clarification";
+    if (/并非|没有|并未|否认|不实|不成立|不是/.test(quote)) return "negated";
+    if (/[“”「」『』"‘’]|转引|转述|转载|据称|有人说|网传|报道称|(?:车主|司机|驾驶员|店员|经销商|第三方)(?:称|表示|说)/.test(quote)) return "quotation";
+    if (/我觉得|我认为|在我看来|个人观点/.test(quote)) return "opinion";
+    return "assertion";
+  }
+
+  function findTarget(quote,subject) {
+    const explicit=quote.match(/(?:批评对象是|指责的是|批评的是|矛头指向|被批评的是)(?:这名|该名|该)?(车主|司机|驾驶员|店员|经销商|第三方)/)
+      || quote.match(/(车主|司机|驾驶员|店员|经销商|第三方)(?:本人|私自|疑似|涉嫌|擅自|恶意|故意|的)?(?:违规停车|违停|乱停|停车占道|占用车位|辱骂|伪造|造假)/);
+    if (explicit) return explicit[1];
+    if (!subject || !quote.includes(subject) || /车主|司机|驾驶员|店员|经销商|第三方/.test(quote.replaceAll(subject,""))) return "";
+    return subject;
+  }
+
+  function extractClaims(input) {
+    const claims = [];
+    const known = new Map();
+    for (const asset of input.assets.filter(item => item.id !== "terms")) {
+      const chars = Array.from(asset.text);
+      let start = 0;
+      let quoteDepth = 0;
+      let quotedSegment = false;
+      function add(end) {
+        let left = start, right = end;
+        while (left < right && /\s/u.test(chars[left])) left++;
+        while (right > left && /\s/u.test(chars[right-1])) right--;
+        if (right <= left) return;
+        const quote = chars.slice(left,right).join("");
+        const multimedia = asset.id === "transcript" || asset.id === "ocr";
+        let stance = inspectStance(quote);
+        if (stance === "assertion" && quotedSegment) stance = "quotation";
+        if (stance === "assertion" && multimedia) stance = "unknown";
+        const speaker = multimedia ? "多媒体发言人待核" : stance === "quotation" || stance === "question" ? "引述或提问者待核" : input.author || "发言人待补";
+        const target = findTarget(quote,input.subject);
+        const anchor = {asset_id:asset.id,asset_version:asset.version,start_cp:left,end_cp:right,quote};
+        const key = JSON.stringify([quote,speaker,target,stance]);
+        if (known.has(key)) {
+          known.get(key).anchors.push(anchor);
+          return;
+        }
+        const claim = {id:"C"+(claims.length+1),version:input.id+"-claims",available_at:input.at,
+          field:asset.id,quote,speaker,target,stance,anchor,anchors:[anchor]};
+        known.set(key,claim);
+        claims.push(claim);
+      }
+      for (let i=0; i<chars.length; i++) {
+        const ch = chars[i];
+        if (/[“「『]/.test(ch)) { quoteDepth++; quotedSegment = true; }
+        if (/[”」』]/.test(ch)) { quoteDepth = Math.max(0, quoteDepth-1); quotedSegment = true; }
+        if (ch === '"') { quoteDepth = quoteDepth ? 0 : 1; quotedSegment = true; }
+        if (!/[。！？!?；;\r\n]/.test(ch)) continue;
+        if (quoteDepth && !/[\n\r]/.test(ch)) continue;
+        add(i+1); start=i+1; quotedSegment = quoteDepth>0;
+      }
+      add(chars.length);
+    }
+    if (claims.length > 800) throw Error("原文超过本地演示的 800 个不同句段上限。请按文章分条运行。");
+    for (const c of claims) {
+      c.anchors.forEach(Object.freeze); Object.freeze(c.anchors); Object.freeze(c);
+    }
+    return Object.freeze(claims);
+  }
+
+  // This closed function runs identically on the main thread and in a Blob worker.
+  function checkBranch(job) {
+    const started = performance.now();
+    const {branch,claims,scope,generalScope,reference,at,author} = job;
+    const specific = branch === "special";
+    const rows = [], notes = [];
+    const categories = [
+      ["侮辱",/辱骂|侮辱|蠢货|废物/], ["诽谤",/诽谤|造假|诈骗|伪造/],
+      ["误导",/误导|虚假宣传|以次充好/], ["隐私",/隐私|身份证号|住址|手机号|电话号码/],
+      ["传闻",/传闻|网传|据说|听说/], ["抹黑",/抹黑|恶意攻击|恶意诋毁/]
+    ];
+    // A single explicit activity deadline. Apply the same semantics to the
+    // statement and its reference, including when they use different notation.
+    function deadline(value) {
+      const sentence=value.trim().replace(/[ \t\u3000]/gu,"").replace(/[。.！!]$/u,"");
+      const prefix=/^星桥商店(?:的)?(?:本次|本期|此次|这次)活动/u.exec(sentence);
+      if (!prefix) return null;
+      const predicate=sentence.slice(prefix[0].length);
+      const dates=predicate.match(/20\d{2}(?:年\d{1,2}月\d{1,2}日|-\d{1,2}-\d{1,2}|\/\d{1,2}\/\d{1,2})/gu);
+      if (!dates || dates.length!==1) return null;
+      const form=predicate.replace(dates[0],"@");
+      const endsOn=/^(?:将于|于|定于|将在|在)@(?:当天)?(?:截止|结束|到期)$/u;
+      const runsUntil=/^(?:截至|截止至|截止到|延续至|持续至)@$/u;
+      const namedDate=/^(?:的)?(?:截止日期|截止时间|截止日|结束日期|结束时间|结束日)(?:为|是|定为|[：:])@$/u;
+      if (!(endsOn.test(form)||runsUntil.test(form)||namedDate.test(form))) return null;
+      const [y,month,d]=dates[0].match(/\d+/gu).map(Number);
+      const date = new Date(Date.UTC(y,month-1,d));
+      return date.getUTCFullYear() === y && date.getUTCMonth()+1 === month && date.getUTCDate() === d ? date.getTime() : null;
+    }
+    const referenceDate = reference ? deadline(reference.text) : null;
+    const datesByClaim = new Map();
+    for (const c of claims) {
+      if (c.target!=="星桥商店" || c.stance!=="assertion") continue;
+      const date=deadline(c.quote);
+      if (date!==null) datesByClaim.set(c.id,date);
+    }
+    const conflictingDates=new Set(datesByClaim.values()).size>1;
+    const firstClaimByDate=new Map();
+    if (specific && !scope) notes.push("本次主体、平台或专题未匹配已装载的星桥活动规则，保留通用线结果。");
+    for (const c of claims) {
+      if (specific && !scope) break;
+      const prefix = c.id + " · ";
+      function row(dimension,rule,review,reason) {
+        const r = {claim_id:c.id,claim_version:c.version,available_at:at,dimension,canonical_rule_id:rule,
+          rule_version:rule === "DEMO-R1" ? "rules-v1" : "待接入",review,reason};
+        if (specific) Object.assign(r,{project_id:"DEMO-P01",topic_id:"DEMO-T01"});
+        if (review === "verified") r.evidence = {asset_id:reference.id,version:reference.version,quote:reference.text};
+        rows.push(r); notes.push(prefix+reason);
+      }
+      if ((specific ? scope : generalScope) && datesByClaim.has(c.id)) {
+        const date=datesByClaim.get(c.id);
+        if (conflictingDates) row("活动事实","DEMO-R1","pending","同一活动在原文有多个截止日期，需核实版本和语境。");
+        else if (firstClaimByDate.has(date)) notes.push(prefix+"与 "+firstClaimByDate.get(date)+" 指向同一截止日期，保留原句，合并核验。");
+        else if (!author) row("活动事实","DEMO-R1","pending","有明确截止日期，原文发言人待补。");
+        else if (referenceDate === null) row("活动事实","DEMO-R1","pending","缺可核对的投前活动条款，须有主体和完整截止日期。");
+        else if (referenceDate === date) row("活动事实","DEMO-R1","excluded","原句日期与本次输入的活动条款一致。");
+        else row("活动事实","DEMO-R1","verified",specific ? "专项核对同一活动、同一日期条款，原句截止日期与材料不一致。" : "通用事实比对发现原句的截止日期与本次输入的活动条款不一致。");
+        if (!firstClaimByDate.has(date)) firstClaimByDate.set(date,c.id);
+        continue;
+      }
+      if (["question","quotation","negated","clarification","opinion"].includes(c.stance)) {
+        notes.push(prefix+"疑问、引用、否定、澄清或个人观点，排除自动计分。");
+        continue;
+      }
+      if (c.target && c.target !== job.subject) {
+        notes.push(prefix+"本句的行为人指向"+c.target+"，排除目标主体计分。"); continue;
+      }
+      if (!specific) {
+        const hits = categories.filter(([,pattern]) => pattern.test(c.quote));
+        for (const [dimension] of hits) row(dimension,"待核-"+dimension,"pending",
+          dimension+"线索仅作召回，须核对原句指向、事实及适用规则。");
+        if (hits.length) continue;
+      }
+      if (c.field === "title" && !/活动于|截止|结束|截至|到期|延续至|持续至/.test(c.quote)) {
+        notes.push(prefix+"标题保留作上下文。");
+        continue;
+      }
+      if (c.stance === "unknown") notes.push(prefix+"多媒体原句已定位，发言归属待核。");
+      else if (!c.target) notes.push(prefix+"原句未明确指向所填主体，待核归属。");
+      else notes.push(prefix+"原句未匹配可核验条款。");
+      if (!specific) row("适用性","待核-原句","pending","原句归属或适用规则仍须人工核对。");
+    }
+    return {rows, notes, ms:performance.now()-started};
+  }
+
+  async function reviewBranches(common, useWorkers) {
+    const jobs = ["general","special"].map(branch => ({...common,branch}));
+    const serial = mode => ({results:jobs.map(checkBranch),mode});
+    if (!useWorkers) return serial("短文本串行");
+    if (typeof Worker !== "function" || typeof URL.createObjectURL !== "function")
+      return serial("当前环境未提供 Worker，已串行核验");
+    let blobUrl;
+    const workers = [];
+    const timers = [];
+    try {
+      const script = '"use strict";const check='+checkBranch.toString()+';self.onmessage=e=>self.postMessage(check(e.data));';
+      blobUrl = URL.createObjectURL(new Blob([script],{type:"text/javascript"}));
+      const results = await Promise.all(jobs.map(job => new Promise((resolve,reject) => {
+        const worker = new Worker(blobUrl);
+        workers.push(worker);
+        const timer = setTimeout(() => reject(Error("Worker 超时")),15000);
+        timers.push(timer);
+        worker.onmessage = event => {clearTimeout(timer);resolve(event.data);};
+        worker.onerror = event => {event.preventDefault?.();reject(Error("Worker 执行失败"));};
+        worker.onmessageerror = () => reject(Error("Worker 数据传递失败"));
+        worker.postMessage(job);
+      })));
+      return {results,mode:"双 Worker 并行"};
+    } catch {
+      return serial("Worker 未完成，已串行重新核验");
+    } finally {
+      timers.forEach(clearTimeout); workers.forEach(worker => worker.terminate());
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
+    }
+  }
+
+  function isDemoProject(s) {
+    if (s.subject !== example.subject || s.platform !== example.platform) return false;
+    if (!s.url) return true;
+    try { const url = new URL(s.url); return ["http:","https:"].includes(url.protocol) && url.hostname === "example.org"; }
+    catch { return false; }
+  }
+
+  function earlyRecord(s,missingContent=false) {
+    const restricted=s.source==="restricted";
+    const action=missingContent?"待补原文":restricted?"转人工或仅监测":"补证或待核";
+    const reason=missingContent?"缺少待研判原文。请提供标题、正文、OCR 或 ASR 文本。":restricted?
+      "入口已标记受限来源，分流至人工核验或监测留档。":"来源资格待核，补齐来源材料后可重新研判。";
+    const steps=[
+      {id:"source",label:"来源与账号核验",status:missingContent?"已记录":restricted?"受限":"待核",detail:sourceNames[s.source]+"。账号与来源为本地输入。"+(missingContent?"":reason)},
+      {id:"snapshot",label:"冻结输入材料",status:missingContent?"待补":"仅留档",detail:"已保留送审时提供的材料与版本，快照 "+s.id+"。"+(missingContent?reason:"")},
+      ...[["claims","一次提取共享主张"],["general","通用线核验"],["special","专项线核验"],["merge","汇合去重与语境核验"],["grade","按证据计分定档"]]
+        .map(([id,label])=>({id,label,status:"跳过",detail:reason})),
+      {id:"action",label:"动作与材料快照",status:missingContent?"待补":restricted?"转人工":"待核",detail:action+"，输入冻结于 "+s.at+"。"},
+      {id:"probability",label:"下架概率校准",status:"未估计",detail:reason},
+      {id:"trace",label:"留痕与监测回流",status:"本地留痕",detail:"入口分流记录已随本次结果保留。1 / 3 / 7 / 30 天监测尚未接入。"}
+    ];
+    return {id:"LOCAL-"+s.id,project:isDemoProject(s)?"星桥演示项目（虚构）":"本地原文研判",subject:s.subject||"主体待补",
+      platform:s.platform||"平台待补",title:s.assets.find(a=>a.id==="title")?.text||"来源核验记录",url:s.url,kind:"本地计算",
+      summary:reason,grade:"未定档",probability:null,interval:null,sample:reason,action,general:reason,special:reason,
+      merge:"无待汇合分支。",modelSeconds:null,flowMode:"入口分流",flowClaims:[],flowSteps:steps,
+      groups:[group("来源与分流",[["发布账号",s.author],["来源标记",sourceNames[s.source]+"（表单自报）"],["动作",action],["观察窗",s.windowDays],["专题",s.topic],["附件名",s.files.join("、")]]),
+        group("冻结材料",[["快照 ID",s.id],["输入冻结时间",s.at],...s.assets.map(a=>[assetNames[a.id]+" · "+a.version,a.text])])]};
+  }
+
+  async function run(raw={}) {
+    if (!window.PredictAdapter?.evaluate) throw Error("本地计分模块尚未加载。");
+    const began=now(), at=new Date().toISOString();
+    const id="RAW-"+Date.now().toString(36)+"-"+(++sequence).toString(36);
+    const s=snapshotInput(raw,at,id);
+    if (s.source!=="ordinary") {
+      const record=earlyRecord(s);
+      record.localComputeMs=now()-began;
+      return record;
+    }
+    if (!s.assets.some(a=>a.id!=="terms")) {
+      const record=earlyRecord(s,true);
+      record.localComputeMs=now()-began;
+      return record;
+    }
+    const generalScope=isDemoProject(s);
+    const scope=generalScope && s.topic==="activity";
+    const reference=s.assets.find(a=>a.id==="terms");
+    const demo=window.DemoExample;
+    const grading=generalScope ? demo?.grading : null;
+    const calibration=scope && s.windowDays===7 ? demo?.calibration : null;
+    const freezeMs=now()-began, extractStart=now();
+    const claims=extractClaims(s), extractionMs=now()-extractStart;
+    const verificationStart=now();
+    const {results:[general,special],mode}=await reviewBranches(
+      {claims,scope,generalScope,subject:s.subject,reference,at,author:s.author},claims.length>=3 || claims.some(c=>c.anchor.end_cp-c.anchor.start_cp>=800));
+    const verifyMs=now()-verificationStart;
+    const title=s.assets.find(a=>a.id==="title")?.text;
+    const inputContent=s.assets.filter(a=>a.id!=="terms");
+    const metadata={id:"LOCAL-TASK-"+id,输入方式:"本地粘贴或表单",来源类型:sourceNames[s.source],
+      转写:s.assets.some(a=>a.id==="transcript")?"手工提供 ASR 文本":"未提供",图中文字:s.assets.some(a=>a.id==="ocr")?"手工提供 OCR 文本":"未提供",
+      附件名:s.files,附件说明:"文件名只作索引，计分依据取自投前参考材料正文。"};
+    const payload={
+      schema:"judge-demo/v1",prediction_at:at,window_days:s.windowDays,scenario:scope?"活动规则核验":null,
+      project:{id:generalScope?"DEMO-P01":"LOCAL-PROJECT",name:generalScope?"星桥演示项目（虚构）":"本地原文研判",subject:s.subject||"主体待补",topic:s.topic},
+      task:metadata,content:{title:title || inputContent[0]?.text.slice(0,64) || "待补原文",platform:s.platform||"平台待补",author:s.author,url:s.url,topic_id:scope?"DEMO-T01":null},
+      snapshot:{id:s.id,evidence_cutoff_at:s.at,assets:s.assets},claims,general_candidates:general.rows,special_candidates:special.rows,grading,calibration
+    };
+    const evaluatedStart=now();
+    const r=window.PredictAdapter.evaluate(payload);
+    const evaluateMs=now()-evaluatedStart;
+    const noRulesHit=!general.rows.length && !special.rows.length;
+    const selected=!noRulesHit && scope && r.probability!==null;
+    const reason=!s.subject?"未填写目标主体":!scope?"本地没有该主体、平台及专题的已发布参数":noRulesHit?"未匹配可计分的活动主张":s.windowDays!==7?"该观察窗没有已发布演示参数":r.sample;
+    const calibrationAudit=r.groups.find(g=>g.name==="概率校准").fields;
+    const matched=selected ? JSON.parse(calibrationAudit.find(([key])=>key==="匹配行")[1]) : null;
+    if (!selected) {r.probability=null;r.sample=reason;r.summary="本次未估计下架概率。"+reason+"。";}
+    else r.summary="当前输入与演示活动条款的日期不一致，采用虚构的 7 日分组参数计算。";
+    const noVerdict=!inputContent.length || !s.subject || !generalScope || !grading || noRulesHit;
+    if (noVerdict) r.grade="待核";
+    if (noRulesHit) {
+      r.merge="采纳 0 个计分键，当前输入未匹配可计分的活动主张。";
+      const audit=r.groups.find(g=>g.name==="计分审计");
+      for (const field of audit.fields) {
+        if (field[0]==="合计分数") field[1]=null;
+        if (field[0]==="待核") field[1]="未匹配可计分的活动主张";
+      }
+    }
+    if (!selected) {
+      const result=calibrationAudit.find(([key])=>key==="结果");
+      result[1]=reason;
+    }
+    if (!s.subject || r.grade==="待核") r.action="补证或待核";
+    else if (selected) r.action="人工核对原件与主体资格";
+    r.flowMode=mode; r.flowClaims=claims;
+    const pending=rows=>rows.some(row=>row.review==="pending");
+    const describeBranch=(result)=>mode+"。"+(result.notes.join("\n")||"本次没有可供核验的原句。");
+    const elapsed=now()-began;
+    r.flowSteps=[
+      {id:"source",label:"来源与账号核验",status:s.source==="ordinary"?"已记录":"待核",
+        detail:sourceNames[s.source]+"（表单自报），账号 "+(s.author||"待补")+"，平台 "+(s.platform||"待补")+"。链接作为来源索引，媒体资质需由项目接口确认。"},
+      {id:"snapshot",label:"冻结输入材料",status:inputContent.length?"已冻结":"待补",
+        detail:"快照 "+s.id+"，输入冻结于 "+s.at+"。包含 "+(s.assets.map(a=>assetNames[a.id]).join("、")||"0 项材料")+"。每项保留输入原文、版本和本地可用时间。",ms:freezeMs},
+      {id:"claims",label:"一次提取共享主张",status:claims.length?"已提取":"待补",
+        detail:"本地按句切分一次，得到 "+claims.length+" 个去重句段。标题、正文和已有转写共享同一份主张。原句位置使用 Unicode 字符偏移，区间左闭右开。",ms:extractionMs},
+      {id:"general",label:"通用线核验",status:pending(general.rows)?"待核":general.rows.length?"已核验":"无命中",detail:describeBranch(general),ms:general.ms},
+      {id:"special",label:"专项线核验",status:!scope?"未适用":pending(special.rows)?"待核":special.rows.length?"已核验":"无命中",detail:describeBranch(special),ms:special.ms},
+      {id:"merge",label:"汇合去重与语境核验",status:r.grade==="待核"?"待核":"已汇合",detail:r.merge+" 同一主张、维度、规则只记一次。"},
+      {id:"grade",label:"按证据计分定档",status:r.grade,detail:r.grade==="待核"?"仍有待确认的原句、材料或规则。已核验明细见计分审计。":"使用 "+grading.version+" 的阈值，结果为「"+r.grade+"」。"},
+      {id:"action",label:"动作与材料快照",status:r.action,detail:"本次依据冻结于 "+s.at+"，建议「"+r.action+"」。仅记录本地输入，材料真实性与权利人资格由人工确认。"},
+      {id:"probability",label:"下架概率校准",status:selected?"已计算":"未估计",detail:selected?
+        r.sample+"，虚构参数 "+calibration.version+"。按 (k + m × base) ÷ (n + m) 计算，即 ("+matched.k+" + "+matched.m+" × "+matched.base+") ÷ ("+matched.n+" + "+matched.m+") = "+r.probability+"%。此演示分组未发布区间。":reason+"。"},
+      {id:"trace",label:"留痕与监测回流",status:"本地留痕",detail:"本次从接收到组装结果实测 "+elapsed.toFixed(2)+" ms，分支壁钟 "+verifyMs.toFixed(2)+" ms（包含调度），汇合、计分和校准共 "+evaluateMs.toFixed(2)+" ms。1 / 3 / 7 / 30 天监测与离线校准尚未接入。"}
+    ];
+    r.groups.push(group("原句定位与发言归属",claims.map(c=>[c.id+" · "+stanceNames[c.stance],
+      c.quote+"\n"+c.anchors.map(a=>assetNames[a.asset_id]+" ["+a.start_cp+", "+a.end_cp+")").join("、")+" · 发言人 "+c.speaker+" · 指向 "+(c.target||"待核")])),
+      group("本次双路核验",[["调度",mode],["通用线",describeBranch(general)],["专项线",describeBranch(special)],["输入冻结时间",at],["参考材料","本地输入，来源及真实性待独立核实。"]]));
+    r.localComputeMs=now()-began;
+    return r;
+  }
+  window.FlowEngine=Object.freeze({example,run});
+})();
+
+</script><script>
+(function () {
+  "use strict";
+
+  const stages = {
+    source: ["D−1 / D2", "来源核验"], snapshot: ["D0", "材料快照"],
+    claims: ["D1 / D1.5", "共享主张"], general: ["通用线", "主体与通用规则"],
+    special: ["专项线", "项目与专项规则"], merge: ["D4.5", "语境核验与去重"],
+    grade: ["D6", "计分定档"], action: ["D7 / D7.5", "建议动作"],
+    probability: ["D8", "概率校准"], trace: ["D9", "留痕与回流"]
+  };
+  const statusLabels = {
+    done: "完成", completed: "完成", verified: "已核验", ok: "完成",
+    pending: "待核", blocked: "受阻", skipped: "跳过", excluded: "已排除",
+    failed: "失败", missing: "缺失", unavailable: "不可用", partial: "部分完成"
+  };
+  const sources = {title: "标题", body: "正文", ocr: "OCR 文字", transcript: "ASR 转写", terms: "投前参考材料"};
+  const stances = {
+    assertion: "直接陈述", quotation: "转引", negated: "否定", clarification: "澄清",
+    opinion: "个人观点", question: "疑问", unknown: "归属待核"
+  };
+  let viewNumber = 0;
+
+  function make(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function statusOf(step) {
+    if (!step.status) return "";
+    return Object.hasOwn(statusLabels, step.status) ? statusLabels[step.status] : String(step.status);
+  }
+
+  function describe(value) {
+    if (value == null || value === "") return "该节点没有附加明细。";
+    if (Array.isArray(value)) return value.map(describe).join("\n");
+    if (typeof value === "object") return JSON.stringify(value, null, 2);
+    return String(value);
+  }
+
+  function timing(ms) {
+    if (!Number.isFinite(ms) || ms < 0) return "";
+    if (ms > 0 && ms < 0.01) return "本次计时 <0.01 ms";
+    return "本次计时 " + ms.toLocaleString("zh-CN", {maximumFractionDigits: 2}) + " ms";
+  }
+
+  function paged(items, row, title) {
+    const list = make("div", "fv-list");
+    list.setAttribute("role", "group");
+    list.setAttribute("aria-label", title);
+    const body = make("div", "fv-list-body");
+    const count = 8;
+    let start = 0;
+    function populate() {
+      body.replaceChildren(...items.slice(start, start + count).map(row));
+    }
+    populate();
+    list.append(body);
+    if (items.length > count) {
+      const nav = make("div", "fv-list-nav");
+      const prev = make("button", "", "上一页");
+      const next = make("button", "", "下一页");
+      const range = make("span");
+      range.setAttribute("aria-live", "polite");
+      function position() {
+        range.textContent = (start + 1) + "–" + Math.min(start + count, items.length) + " / " + items.length;
+        prev.disabled = start === 0;
+        next.disabled = start + count >= items.length;
+      }
+      for (const [button, delta] of [[prev, -count], [next, count]]) {
+        button.type = "button";
+        button.setAttribute("aria-label", title + "，" + button.textContent);
+        button.addEventListener("click", () => {
+          start += delta;
+          populate();
+          position();
+          body.querySelector("summary")?.focus();
+        });
+      }
+      position();
+      nav.append(prev, range, next);
+      list.append(nav);
+    }
+    return list;
+  }
+
+  function claimDetails(claim, summaryText) {
+    const box = make("details", "fv-claim");
+    const summary = make("summary");
+    summary.append(make("span", "fv-claim-id", claim.id), make("span", "fv-claim-text", summaryText));
+    const quote = make("blockquote", "fv-quote", claim.quote || "原句待补");
+    if ((claim.quote?.length || 0) > 250) quote.tabIndex = 0;
+    const meta = make("dl", "fv-claim-meta");
+    for (const [label, value] of [["发言人", claim.speaker], ["实际指向", claim.target],
+      ["语气", stances[claim.stance] || claim.stance]]) {
+      meta.append(make("dt", "", label), make("dd", "", value || "待核"));
+    }
+    const anchors = Array.isArray(claim.anchors) && claim.anchors.length ? claim.anchors : (claim.anchor ? [claim.anchor] : []);
+    const origin = make("div", "fv-origins");
+    origin.append(make("strong", "", "来源与字符区间"));
+    function originLabel(a) {
+      const field = a.asset_id || claim.field;
+      const source = sources[field] || field || "来源待补";
+      const hasSpan = Number.isInteger(a.start_cp) && Number.isInteger(a.end_cp) && a.start_cp >= 0 && a.end_cp >= a.start_cp;
+      return make("div", "fv-origin", source + (hasSpan ? " [" + a.start_cp + ", " + a.end_cp + ")" : " · 区间待补"));
+    }
+    if (anchors.length) origin.append(paged(anchors, originLabel, "证据位置"));
+    else origin.append(originLabel({}));
+    box.append(summary, quote, meta, origin);
+    return box;
+  }
+
+  window.renderFlow = function (container, record) {
+    container.replaceChildren();
+    const steps = new Map();
+    for (const step of Array.isArray(record?.flowSteps) ? record.flowSteps : []) {
+      if (step && Object.hasOwn(stages, step.id)) steps.set(step.id, step);
+    }
+    container.hidden = !steps.size;
+    if (!steps.size) return;
+    const claims = new Map((Array.isArray(record.flowClaims) ? record.flowClaims : [])
+      .filter(claim => typeof claim?.id === "string").map(claim => [claim.id, claim]));
+
+    const uid = "local-flow-" + (++viewNumber);
+    const shell = make("section", "fv-shell");
+    const heading = make("div", "fv-header");
+    const title = make("h2", "", "本次研判轨迹");
+    title.id = uid;
+    shell.setAttribute("aria-labelledby", uid);
+    heading.append(title, make("span", "fv-tip", "点选节点查看依据"));
+    const grid = make("div", "fv-grid");
+    const diagram = make("div", "fv-chart");
+    const info = make("section", "fv-inspector");
+    info.id = uid + "-details";
+    info.setAttribute("aria-label", "所选节点的运行明细");
+    info.setAttribute("aria-live", "polite");
+    const buttons = new Map();
+
+    function select(step) {
+      for (const [key, control] of buttons) {
+        control.setAttribute("aria-pressed", String(key === step.id));
+      }
+      const [code, fallback] = stages[step.id];
+      const headline = make("h3", "fv-detail-title", step.label || fallback);
+      const caption = make("div", "fv-detail-meta");
+      caption.append(make("span", "fv-code", code));
+      const status = statusOf(step);
+      if (status) caption.append(make("span", "fv-state", status));
+      const elapsed = timing(step.ms);
+      info.replaceChildren(caption, headline);
+      const detail = describe(step.detail);
+      if ((step.id === "general" || step.id === "special") && claims.size) {
+        const mode = record.flowMode ? record.flowMode + "。" : "";
+        const hasMode = mode && detail.startsWith(mode);
+        if (hasMode) info.append(make("p", "fv-detail-body", mode));
+        const notes = (hasMode ? detail.slice(mode.length) : detail).split("\n").filter(Boolean);
+        if (notes.length) info.append(paged(notes, note => {
+          const match = /^([\w-]+)\s*·\s*(.+)$/u.exec(note);
+          const claim = match && claims.get(match[1]);
+          return claim ? claimDetails(claim, match[2]) : make("p", "fv-detail-body", note);
+        }, "分支核验明细"));
+      } else {
+        info.append(make("p", "fv-detail-body", detail));
+      }
+      if (elapsed) info.append(make("div", "fv-elapsed", elapsed));
+      if (step.id === "claims" && claims.size) {
+        info.append(paged(Array.from(claims.values()), claim => {
+          const text = Array.from(String(claim.quote || "原句待补"));
+          return claimDetails(claim, text.slice(0, 42).join("") + (text.length > 42 ? "…" : ""));
+        }, "共享主张原句"));
+      }
+    }
+
+    function control(id) {
+      const step = steps.get(id);
+      if (!step) return null;
+      const [code, fallback] = stages[id];
+      const node = make("button", "fv-node fv-" + id);
+      node.type = "button";
+      node.setAttribute("aria-controls", info.id);
+      const top = make("span", "fv-node-top");
+      top.append(make("span", "fv-code", code));
+      const status = statusOf(step);
+      if (status) top.append(make("span", "fv-state", status));
+      node.append(top, make("span", "fv-label", step.label || fallback));
+      node.addEventListener("click", () => {
+        select(step);
+        if (window.matchMedia("(max-width: 760px)").matches) {
+          info.scrollIntoView({block: "nearest"});
+        }
+      });
+      buttons.set(id, node);
+      return node;
+    }
+
+    function wire(type) {
+      const line = make("div", "fv-wire fv-" + type);
+      line.setAttribute("aria-hidden", "true");
+      return line;
+    }
+
+    function single(id) {
+      const node = control(id);
+      if (!node) return;
+      if (diagram.childElementCount) diagram.append(wire("down"));
+      diagram.append(node);
+    }
+    single("source"); single("snapshot"); single("claims");
+    const branches = [control("general"), control("special")].filter(Boolean);
+    if (branches.length === 2) {
+      const pair = make("div", "fv-branches");
+      pair.append(...branches);
+      diagram.append(wire("fork"), pair, wire("join"));
+      const merge = control("merge");
+      if (merge) diagram.append(merge);
+    } else {
+      if (branches.length) diagram.append(wire("down"), branches[0]);
+      single("merge");
+    }
+    single("grade");
+    const outputs = [control("action"), control("probability")].filter(Boolean);
+    if (outputs.length === 2) {
+      const pair = make("div", "fv-branches fv-outputs");
+      pair.setAttribute("aria-label", "定档后的建议动作与概率估计");
+      pair.append(...outputs);
+      diagram.append(wire("fork fv-output-wire"), pair, wire("join fv-output-wire"));
+      const trace = control("trace");
+      if (trace) diagram.append(trace);
+    } else {
+      if (outputs.length) diagram.append(wire("down"), outputs[0]);
+      single("trace");
+    }
+    const firstConcern = Array.from(steps.values()).find(step => /缺证|待核|受阻|失败|缺失|待补/.test(statusOf(step)));
+    select(firstConcern || steps.get("merge") || steps.values().next().value);
+    grid.append(diagram, info);
+    shell.append(heading, grid);
+    container.append(shell);
+  };
+})();
+
+</script><script>
+(function () {
+  "use strict";
+
+  let nextId = 1;
+  const missing = "未提供";
+
+  function display(value) {
+    if (value === null || value === undefined || value === "") return missing;
+    if (typeof value === "object") return JSON.stringify(value, null, 2);
+    return String(value);
+  }
+
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = display(text);
+    return node;
+  }
+
+  function branch(name, hint, result, cls) {
+    const card = el("div", "pd-branch " + cls);
+    card.append(el("strong", "pd-branch-name", name), el("div", "pd-hint", hint), el("p", "", result ?? missing));
+    return card;
+  }
+
+  function renderBasis(panel, record) {
+    if (record.flowSteps?.length) {
+      panel.append(el("h3", "pd-heading", "这次结论的依据"));
+      const basis = el("dl", "pd-facts");
+      for (const [label, value] of [["通用规则", record.general], ["专项条款", record.special], ["合并计分", record.merge], ["概率依据", record.sample]]) {
+        basis.append(el("dt", "", label), el("dd", "", value));
+      }
+      panel.append(basis);
+      return;
+    }
+    if (record.kind === "待接入") {
+      panel.append(el("h3", "pd-heading", "待接入的研判材料"));
+      const waiting = el("dl", "pd-facts");
+      for (const [label, value] of [
+        ["当前材料", record.summary], ["通用核验", record.general], ["专项核验", record.special],
+        ["估计状态", record.merge || record.sample || "等待投前研判材料和已发布校准参数"]
+      ]) {
+        waiting.append(el("dt", "", label), el("dd", "", value ?? missing));
+      }
+      panel.append(waiting);
+      return;
+    }
+    const flow = el("div", "pd-flow");
+    flow.setAttribute("aria-label", "两路共享主张，分别核验后汇合");
+    const start = el("div", "pd-flow-node");
+    start.append(el("span", "pd-step", "输入"), el("strong", "", "同一份主张与证据"));
+    const branches = el("div", "pd-branches");
+    branches.append(
+      branch("通用线", "主体指向 · 通用规则", record.general, "pd-general"),
+      branch("专项线", "项目事件 · 专项条款", record.special, "pd-special")
+    );
+    const merge = el("div", "pd-merge");
+    const mergeTitle = el("div", "pd-merge-title");
+    mergeTitle.append(el("span", "pd-step", "D4.5"), el("strong", "", "汇合去重与语境核验"));
+    merge.append(mergeTitle, el("p", "", record.merge ?? missing));
+    flow.append(start, el("div", "pd-fork"), branches, el("div", "pd-join"), merge);
+    const title = record.kind === "本地计算" ? "导入主张的双路核验" : "虚构案例的双路复核";
+    panel.append(el("h3", "pd-heading", title), flow);
+    if (record.sample) {
+      const basis = el("dl", "pd-facts");
+      basis.append(el("dt", "", "概率依据"), el("dd", "", record.sample));
+      panel.append(basis);
+    }
+  }
+
+  function renderProperties(panel, record) {
+    const groups = (Array.isArray(record.groups) ? record.groups : []).map(group => ({
+      name: display(group.name),
+      fields: (Array.isArray(group.fields) ? group.fields : [])
+        .filter(pair => Array.isArray(pair) && pair.length >= 2)
+        .map(([key, value]) => [display(key), display(value)])
+    }));
+    const tools = el("div", "pd-prop-tools");
+    const input = el("input", "pd-filter");
+    input.type = "search";
+    input.placeholder = "搜索字段名称或字段值";
+    input.setAttribute("aria-label", input.placeholder);
+    const count = el("span", "pd-hint");
+    count.setAttribute("aria-live", "polite");
+    tools.append(input, count);
+    const list = el("div", "pd-groups");
+    panel.append(tools, list);
+
+    function draw() {
+      const query = input.value.trim().toLowerCase();
+      list.replaceChildren();
+      let visible = 0;
+      for (const group of groups) {
+        const matching = group.fields.filter(pair =>
+          !query || [group.name, ...pair].some(text => text.toLowerCase().includes(query))
+        );
+        if (!matching.length) continue;
+        const section = el("details", "pd-group");
+        section.open = Boolean(query) || visible === 0;
+        visible += matching.length;
+        const header = el("summary", "");
+        header.append(el("strong", "", group.name), el("span", "pd-hint", matching.length + " 项"));
+        const fields = el("dl", "pd-fields");
+        for (const [key, value] of matching) {
+          fields.append(el("dt", "", key), el("dd", value === missing ? "pd-hint" : "", value));
+        }
+        section.append(header, fields);
+        list.append(section);
+      }
+      count.textContent = visible + " 个字段";
+      if (visible === 0) list.append(el("p", "pd-empty", query ? "没有匹配的字段" : "此条记录未提供来源字段"));
+    }
+    input.addEventListener("input", draw);
+    draw();
+  }
+
+  function renderTiming(panel, record) {
+    if (record.kind === "待接入") {
+      panel.append(el("h3", "pd-heading", "等待接口任务"), el("p", "pd-empty", "尚无该条内容的采集、研判或校准计时。"));
+      return;
+    }
+    if (record.kind === "本地计算") {
+      const measured = Number.isFinite(record.localComputeMs) && record.localComputeMs >= 0;
+      panel.append(el("h3", "pd-heading", "本次离线计算"));
+      const timings = el("dl", "pd-facts");
+      timings.append(el("dt", "", "浏览器程序计算"), el("dd", "", measured ? record.localComputeMs.toFixed(2) + " 毫秒" : "未记录"));
+      timings.append(el("dt", "", "模型调用"), el("dd", "", record.flowSteps?.length ? "0 次，由本地规则读取本次输入。" : "0 次，使用导入的主张与证据。"));
+      if (record.flowSteps?.length) {
+        for (const step of record.flowSteps) {
+          if (!Number.isFinite(step.ms)) continue;
+          timings.append(el("dt", "", step.label), el("dd", "", step.ms.toFixed(2) + " 毫秒"));
+        }
+        if (record.flowMode) timings.append(el("dt", "", "两路调度"), el("dd", "", record.flowMode));
+      }
+      panel.append(timings);
+      return;
+    }
+    if (record.kind !== "历史研判") {
+      const timingGroup = Array.isArray(record.groups) && record.groups.find(group => group?.name === "历史执行记录");
+      panel.append(el("h3", "pd-heading", record.kind === "采集任务" ? "采集任务计时示例" : "该条记录的计时"));
+      if (Array.isArray(timingGroup?.fields) && timingGroup.fields.length) {
+        const timings = el("dl", "pd-facts");
+        for (const [name, value] of timingGroup.fields) {
+          timings.append(el("dt", "", name), el("dd", "", value ?? missing));
+        }
+        panel.append(timings);
+      } else {
+        panel.append(el("p", "pd-empty", "记录中未提供各阶段耗时。"));
+      }
+      return;
+    }
+    panel.append(el("h3", "pd-heading", "案例执行耗时"), el("p", "pd-empty", "回放只提供虚构的证据与结论。使用流程研判运行一次，可查看本机各步骤耗时。"));
+  }
+
+  window.renderDetails = function renderDetails(container, record) {
+    container.replaceChildren();
+    if (!record) return;
+    const baseId = "pd-detail-" + nextId++;
+    const root = el("section", "pd-detail");
+    const tabs = el("div", "pd-tabs");
+    tabs.setAttribute("role", "tablist");
+    tabs.setAttribute("aria-label", "结果详情");
+    const panels = el("div", "pd-panels");
+    const views = [["研判依据", renderBasis], ["数据属性", renderProperties], ["执行耗时", renderTiming]];
+    const buttons = [];
+    const bodies = [];
+    function setActive(index) {
+      buttons.forEach((tab, i) => {
+        tab.setAttribute("aria-selected", String(index === i));
+        tab.tabIndex = i === index ? 0 : -1;
+        bodies[i].hidden = i !== index;
+      });
+    }
+    views.forEach(([name, render], index) => {
+      const tab = el("button", "pd-tab", name);
+      tab.type = "button";
+      tab.id = baseId + "-tab-" + index;
+      tab.setAttribute("role", "tab");
+      const body = el("section", "pd-panel");
+      body.id = baseId + "-view-" + index;
+      body.setAttribute("role", "tabpanel");
+      body.tabIndex = 0;
+      body.setAttribute("aria-labelledby", tab.id);
+      tab.setAttribute("aria-controls", body.id);
+      tab.addEventListener("click", () => setActive(index));
+      tab.addEventListener("keydown", event => {
+        const n = views.length;
+        const indices = { ArrowRight: (index + 1) % n, ArrowLeft: (index + n - 1) % n, Home: 0, End: n - 1 };
+        if (!Object.prototype.hasOwnProperty.call(indices, event.key)) return;
+        event.preventDefault();
+        const target = indices[event.key];
+        setActive(target);
+        buttons[target].focus();
+      });
+      render(body, record);
+      buttons.push(tab);
+      bodies.push(body);
+      tabs.append(tab);
+      panels.append(body);
+    });
+    setActive(0);
+    root.append(tabs, panels);
+    container.append(root);
+  };
+})();
+
+</script><script>
+(function () {
+  "use strict";
+  const cases = window.PredictData.cases;
+  const byId = id => document.getElementById(id);
+  const dialog = byId("dialog");
+  const dialogBody = byId("dialogBody");
+  const urlInput = byId("url");
+  const recentAnalyses = [];
+  let current = null;
+  let lastFocus = null;
+  let mode = "raw";
+  let runToken = 0;
+  let running = false;
+  const runInputs = new WeakMap();
+  let retainedFileNames = [];
+  const rawIds = {url:"rawUrl",title:"rawTitle",body:"rawBody",subject:"rawSubject",author:"rawAuthor",source:"rawSource",platform:"rawPlatform",context:"rawEvidence",windowDays:"rawWindow",topic:"rawTopic",transcript:"rawAsr",ocr:"rawOcr"};
+  function el(tag, text, cls) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (cls) node.className = cls;
+    return node;
+  }
+  function button(text, callback, cls) {
+    const node = el("button", text, cls);
+    node.type = "button";
+    node.onclick = callback;
+    return node;
+  }
+  function note(parent, text) { parent.append(el("p", text, "dialogNote")); }
+  function focusView() { window.scrollTo(0, 0); }
+  function modal(title) {
+    cancelPending();
+    lastFocus = document.activeElement;
+    byId("dialogTitle").textContent = title;
+    dialogBody.replaceChildren();
+    if (!dialog.open) dialog.showModal();
+  }
+  function closeModal() { if (dialog.open) dialog.close(); }
+  byId("close").onclick = closeModal;
+  dialog.addEventListener("close", () => { if(lastFocus?.isConnected && !lastFocus.closest("[hidden]")) lastFocus.focus(); });
+  function row(record, onSelect) {
+    const item = button("", onSelect, "recentRow");
+    item.append(el("i","◷"),el("small",record.platform),el("span",record.title),el("small",record.kind));
+    return item;
+  }
+  function refreshRecent() {
+    const recent = byId("recent");
+    byId("recentHeading").textContent = recentAnalyses.length ? "最近分析" : "虚构案例";
+    recent.replaceChildren();
+    const list = recentAnalyses.length ? recentAnalyses : cases;
+    for (const record of list.slice(0, 4)) recent.append(row(record, () => show(record)));
+  }
+  function home() {
+    cancelPending();
+    closeModal();
+    byId("result").hidden = true;
+    byId("landing").hidden = false;
+    refreshRecent(); focusView();
+  }
+  function show(record) {
+    cancelPending();
+    closeModal(); current = record;
+    const old = recentAnalyses.indexOf(record);
+    if (old !== -1) recentAnalyses.splice(old,1);
+    recentAnalyses.unshift(record);
+    if (recentAnalyses.length > 15) recentAnalyses.pop();
+    byId("landing").hidden = true; byId("result").hidden = false;
+    byId("resultKind").textContent = record.kind === "历史研判" ? "虚构案例回放" : record.kind;
+    byId("resultTitle").textContent = record.title;
+    byId("resultMeta").textContent = [record.project,record.platform,record.id].filter(Boolean).join("  /  ");
+    let probabilityTitle = "下架概率";
+    if (record.kind === "历史研判") probabilityTitle = "示例下架概率";
+    if (record.flowSteps?.length && Number.isFinite(record.probability)) {
+      const days = runInputs.get(record)?.windowDays;
+      probabilityTitle = (days ? days + " 日" : "") + "下架概率（演示参数）";
+    }
+    byId("probLabel").textContent = probabilityTitle;
+    byId("prob").textContent = Number.isFinite(record.probability) ? record.probability+"%" : "未估计";
+    byId("range").textContent = record.interval ? (record.kind === "历史研判" ? "演示区间 " : "估计区间 ")+record.interval.join("% – ")+"%" : "区间未提供";
+    byId("grade").textContent = record.grade || "未定档";
+    byId("actionLabel").textContent = record.kind === "历史研判" ? "示例复核建议" : "建议动作";
+    byId("action").textContent = record.action;
+    byId("summary").textContent = record.summary;
+    byId("copyMsg").textContent = "";
+    window.renderFlow(byId("flowTrace"),record);
+    byId("editFlow").hidden = !runInputs.has(record) && !record.url;
+    byId("editFlow").textContent = runInputs.has(record) ? "修改原文并重跑" : "补充原文，按流程研判";
+    window.renderDetails(byId("detail"),record);
+    focusView();
+  }
+  function normalized(value) {
+    try {
+      const parsed = new URL(value);
+      if (!["http:","https:"].includes(parsed.protocol) || parsed.username || parsed.password) return null;
+      parsed.hash = "";
+      for (const name of [...parsed.searchParams.keys()]) {
+        if (/^utm_/i.test(name)) parsed.searchParams.delete(name);
+      }
+      parsed.searchParams.sort();
+      return parsed.host.toLowerCase() + parsed.pathname.replace(/\/$/,"") + parsed.search;
+    } catch { return null; }
+  }
+  function lookup(value) {
+    const key = normalized(value);
+    return key && cases.find(record => normalized(record.url) === key);
+  }
+  function resolve(value) {
+    if (!normalized(value)) throw new Error("请输入完整的 http 或 https 内容链接。");
+    const matched = lookup(value);
+    if (matched) return matched;
+    return { id:"",project:"项目待匹配",subject:"待核",platform:new URL(value).hostname,title:"待采集的内容",url:value,kind:"待接入",summary:"链接未匹配到本地快照。可补充原文，继续按流程研判。",grade:"未定档",probability:null,interval:null,sample:"缺少投前快照",action:"待补材料",general:"等待投前原文与可定位主张。",special:"等待项目规则及适用证据。",merge:"当前材料待核。",modelSeconds:null,groups:[{name:"本次输入",fields:[["链接",value]]}]};
+  }
+  function setSample(index) {
+    switchMode("link");
+    urlInput.value=cases[index].url; byId("analyze").disabled=false;urlInput.focus();
+  }
+  function library(mode) {
+    modal({projects:"项目看板",tasks:"分析任务",cases:"虚构案例"}[mode]);
+    const search=el("input");search.className="searchInput";search.type="search";search.placeholder="搜索项目、平台、案例或编号";search.setAttribute("aria-label",search.placeholder);
+    const list=el("div");
+    dialogBody.append(search,list);
+    const filtered=mode==="tasks" ? cases.filter(x=>x.kind==="采集任务" || x.kind==="采集失败") : mode==="projects" ? cases.filter(x=>x.project && x.project!=="项目待核") : cases;
+    function render(){
+      list.replaceChildren();
+      for(const record of filtered.filter(x=>[x.id,x.project,x.title,x.platform,x.kind].join(" ").toLowerCase().includes(search.value.trim().toLowerCase()))) list.append(row(record,()=>show(record)));
+      if(!list.children.length)note(list,"没有匹配的案例。");
+    }
+    search.oninput=render;render();
+  }
+  function evaluate(payload) {
+    const start=performance.now();const record=window.PredictAdapter.evaluate(payload);
+    record.localComputeMs=performance.now()-start;
+    return record;
+  }
+  function snapshot(loadSample) {
+    modal("导入研判快照");
+    note(dialogBody,"粘贴本地演示契约 JSON，或读取一份 JSON 文件。项目与任务字段保留在当前页面。");
+    const editor=el("textarea");editor.className="jsonText";editor.setAttribute("aria-label","研判快照 JSON");editor.spellcheck=false;
+    const fill=()=>{editor.value=JSON.stringify(window.DemoExample,null,2);status.textContent="已载入虚构样例，可编辑后试算。";};
+    const status=el("div","","msg");status.setAttribute("role","status");
+    const actions=el("div",undefined,"dialogActions");
+    const file=el("input");file.type="file";file.accept=".json,application/json";file.hidden=true;
+    const run=button("计算概率",()=>{try {if(editor.value.length>3000000)throw new Error("快照超过 3 MB。");let payload;try{payload=JSON.parse(editor.value)}catch{throw new Error("JSON 格式有误，请检查后再试。")}show(evaluate(payload));}catch(e){status.textContent=e.message;status.className="error";}},"primary");
+    file.onchange=async()=>{try{const f=file.files[0];if(!f)return;if(f.size>3000000)throw new Error("请选择 3 MB 以内的 JSON 文件。");editor.value=await f.text();status.textContent="已读取 "+f.name;}catch(e){status.textContent=e.message}};
+    actions.append(run,button("载入示例",fill,"secondary"),button("选择 JSON 文件",()=>file.click(),"secondary"),file);
+    dialogBody.append(editor,actions,status);if(loadSample)fill();
+  }
+  function batch(){
+    modal("批量分析");note(dialogBody,"每行一条内容链接，最多 100 条。匹配到的历史快照可逐条查看。");
+    const area=el("textarea");area.className="batchText";area.setAttribute("aria-label","批量内容链接");
+    const actions=el("div",undefined,"dialogActions"), list=el("div");list.setAttribute("aria-live","polite");
+    actions.append(button("分析列表",()=>{
+      list.replaceChildren();const rows=area.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+      if(!rows.length || rows.length>100){note(list,"请输入 1 至 100 条链接。");return;}
+      for(const [i,url] of rows.entries()){try{const record=resolve(url);list.append(button((i+1)+". "+record.title+" · "+(record.probability==null?"未估计":record.probability+"%")+" · "+record.kind,()=>show(record),"batchItem"));}catch(e){note(list,"第 "+(i+1)+" 行："+e.message);}}
+    },"primary"),button("填入示例",()=>{area.value=[cases[0],cases.find(x=>x.kind==="采集失败")].filter(Boolean).map(x=>x.url).join("\n");list.replaceChildren();},"secondary"));dialogBody.append(area,actions,list);
+  }
+  const handlers={home,cases:()=>library("cases"),projects:()=>library("projects"),tasks:()=>library("tasks"),import:()=>snapshot(false),calcSample:()=>snapshot(true),batch};
+  document.querySelectorAll("[data-action]").forEach(node=>node.onclick=handlers[node.dataset.action]);
+  function cancelPending(){
+    ++runToken;running=false;
+    updateButtons();
+  }
+  function updateButtons(){
+    const hasText = ["rawBody","rawTitle","rawAsr","rawOcr"].some(id=>byId(id).value.trim());
+    byId("analyze").disabled = mode !== "link" || !urlInput.value.trim();
+    byId("runFlow").disabled = mode !== "raw" || !hasText || running;
+    byId("runFlow").textContent = running ? "核验中…" : "开始研判";
+  }
+  function switchMode(next){
+    mode=next;cancelPending();
+    byId("rawForm").hidden=mode!=="raw";byId("linkForm").hidden=mode!=="link";
+    byId("rawMode").setAttribute("aria-pressed",String(mode==="raw"));
+    byId("linkMode").setAttribute("aria-pressed",String(mode==="link"));
+    byId("lead").textContent=mode==="raw"?"一次提取主张，分别核验通用与专项规则":"粘贴内容链接，查看本地已有研判记录";
+    byId("formMsg").hidden=true;
+  }
+  function loadRaw(input){
+    const values={source:"unknown",topic:"general",windowDays:7,...input};
+    for(const [name,id] of Object.entries(rawIds)) byId(id).value=values[name]??"";
+    retainedFileNames=(input.referenceFiles || []).slice();
+    byId("refs").value="";
+    byId("retainedRefs").textContent=retainedFileNames.length ? "已记录文件名："+retainedFileNames.join("、") : "";
+    switchMode("raw");
+    byId("rawBody").focus();
+  }
+  function collectRaw(){
+    const input={};
+    for(const [name,id] of Object.entries(rawIds)) input[name]=byId(id).value;
+    input.url=input.url.trim();
+    if(input.url && !normalized(input.url))throw Error("原文链接格式有误，可改成完整的 http 或 https 链接，也可留空。");
+    input.windowDays=Number(input.windowDays);
+    input.referenceFiles=[...retainedFileNames,...Array.from(byId("refs").files,file=>file.name)];
+    return input;
+  }
+  byId("rawMode").onclick=()=>switchMode("raw");
+  byId("linkMode").onclick=()=>switchMode("link");
+  byId("linkToFlow").onclick=()=>{
+    if(urlInput.value.trim())byId("rawUrl").value=urlInput.value.trim();
+    switchMode("raw");byId("rawBody").focus();
+  };
+  urlInput.onkeydown=e=>{
+    if(e.key==="Enter" && !e.isComposing && mode==="link"){
+      e.preventDefault();if(!byId("analyze").disabled)byId("form").requestSubmit(byId("analyze"));
+    }
+  };
+  byId("fillFlow").onclick=()=>loadRaw(window.FlowEngine.example);
+  byId("editFlow").onclick=()=>{
+    if(!current)return;
+    const input=runInputs.get(current) || {url:current.url,subject:current.subject==="待核"?"":current.subject,platform:current.platform};
+    home();loadRaw(input);
+  };
+  byId("form").oninput=()=>{byId("formMsg").hidden=true;if(running)cancelPending();else updateButtons()};
+  byId("form").onsubmit=async e=>{
+    e.preventDefault();
+    if(running)return;
+    const token=++runToken;
+    try{
+      if(mode==="link"){show(resolve(urlInput.value.trim()));return;}
+      const input=collectRaw();
+      running=true;updateButtons();
+      const record=await window.FlowEngine.run(input);
+      if(token!==runToken)return;
+      runInputs.set(record,input);show(record);
+    }catch(err){
+      if(token===runToken){byId("formMsg").hidden=false;byId("formMsg").textContent=err.message;}
+    }finally{if(token===runToken){running=false;updateButtons()}}
+  };
+  switchMode("raw");
+  for(const [buttonId,index,label] of [["sampleA",0,"星桥活动期限"],["sampleB",cases.findIndex(x=>x.kind==="采集任务"),"视频采集任务"]]){
+    const sample=byId(buttonId);sample.textContent=label;sample.onclick=()=>setSample(index);
+  }
+  byId("copy").onclick=async()=>{if(!current)return;const output=JSON.stringify(current,null,2);try{await navigator.clipboard.writeText(output);byId("copyMsg").textContent="已复制当前结果 JSON。"}catch{modal("结果 JSON");const pre=el("textarea");pre.className="jsonText";pre.readOnly=true;pre.value=output;dialogBody.append(pre);pre.select();note(dialogBody,"按 Ctrl+C 复制所选内容。")}};
+  refreshRecent();
+})();
+
+</script></body></html>
