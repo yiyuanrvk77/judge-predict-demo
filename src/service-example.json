@@ -1,0 +1,46 @@
+{
+  "schema": "judge-service-result/v1",
+  "illustrative": true,
+  "example": "虚构服务回包。四档标识、所有对照关系、分值、概率和审计字段仅用于验证提议的导入格式。",
+  "id": "EX-SVC-01",
+  "title": "活动说明的服务结果（虚构）",
+  "project": "项目 01",
+  "subject": "主体甲",
+  "platform": "平台甲",
+  "content_grade_scale": {"version": "example-content-v1", "ids": ["C1", "C2", "C3", "C4"]},
+  "legacy_grade": "中",
+  "legacy_mapping": {
+    "version": "example-crosswalk-v1",
+    "content_grade_version": "example-content-v1",
+    "rows": [
+      {"legacy_grade": "无", "content_grade": "C1"},
+      {"legacy_grade": "低", "content_grade": "C1"},
+      {"legacy_grade": "中", "content_grade": "C2"},
+      {"legacy_grade": "高", "content_grade": "C3"},
+      {"legacy_grade": "极高", "content_grade": "C4"}
+    ]
+  },
+  "content_grade": "C2",
+  "platform_score": 6,
+  "platform_mapping": {
+    "version": "example-display-v1",
+    "content_grade_version": "example-content-v1",
+    "rows": [
+      {"platform": "平台甲", "content_grade": "C2", "platform_score": 6, "display_grade": "D3"}
+    ]
+  },
+  "display_grade": "D3",
+  "action": "复核材料",
+  "calibration": {
+    "version": "example-params-v1",
+    "window_days": null,
+    "scenario": null,
+    "probability_pct": 36,
+    "wilson_interval_pct": [31.43, 68.57],
+    "fallback_level": 2,
+    "fallback_basis": "示例分组",
+    "k": 12,
+    "n": 24,
+    "confidence_adjustment": {"version": "example-confidence-v1", "before_pct": 45, "factor": 0.8, "after_pct": 36}
+  }
+}

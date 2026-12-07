@@ -16,14 +16,15 @@
 <label>标题<input id="rawTitle" maxlength="1000"></label><label>发言账号<input id="rawAuthor" maxlength="200"></label>
 <label>观察窗<select id="rawWindow"><option value="7">7 日</option><option value="30">30 日</option></select></label>
 <label>已有语音转写（ASR）<textarea id="rawAsr" rows="2" maxlength="20000"></textarea></label><label>已有图中文字（OCR）<textarea id="rawOcr" rows="2" maxlength="20000"></textarea></label><label>参考附件（仅记录文件名）<input type="file" multiple id="refs"><small id="retainedRefs"></small></label></div></details>
-<div class="rawFoot"><small>本地规则提取 · 实时 AI 未接入</small><button type="submit" class="primary" id="runFlow" disabled>开始研判</button></div></div>
+<details><summary>演示范围与正式接口</summary><p>本页用手工输入的正文、转写和图中文字演示两路核验。六类关键词用于找出待核原句。正式研判设计包含采集、多模态处理、声纹归属、媒体库、图谱背景和结果落库回调。此页仅在本地运行。</p><p>示例分数产生演示五档。导入服务结果可查看上游内容四档、平台分及映射后的展示档，概率、Wilson 区间、回退层和可信度修正取自服务回包。</p></details>
+<div class="rawFoot"><small>本地规则提取 · 演示五档</small><button type="submit" class="primary" id="runFlow" disabled>开始研判</button></div></div>
 <div id="linkForm" hidden><div class="entry"><input id="url" aria-label="内容链接" autocomplete="off" placeholder="粘贴内容链接"><button class="primary" id="analyze" type="submit" disabled><span aria-hidden="true">✧</span> 分析</button></div><button class="textButton" type="button" id="linkToFlow">补充原文，按流程研判</button></div>
 <p id="formMsg" role="status" hidden></p></form>
 <div class="examples"><span>示例回放</span><button id="sampleA"></button><button id="sampleB"></button><button data-action="calcSample">快照试算</button></div>
 <div class="sectionHead"><h2 id="recentHeading">虚构案例</h2><button data-action="cases">全部案例</button></div><div id="recent"></div>
 </section>
 <section class="results" id="result" hidden><button class="back" data-action="home">‹ 返回预测</button><div class="sectionHead"><div><small id="resultKind"></small><h1 id="resultTitle"></h1></div><button id="copy">复制 JSON</button></div><div id="resultMeta" class="meta"></div>
-<div class="panel overview"><div class="measure"><span id="probLabel">下架概率</span><div id="prob"></div><small id="range"></small></div><div class="outcome"><div><small>内容档位</small><strong id="grade"></strong></div><div><small id="actionLabel">建议动作</small><strong id="action"></strong></div><p id="summary"></p></div></div>
+<div class="panel overview"><div class="measure"><span id="probLabel">下架概率</span><div id="prob"></div><small id="range"></small></div><div class="outcome"><div><small id="gradeLabel">演示档位</small><strong id="grade"></strong></div><div id="mappedFields" hidden><small>平台分 → 展示档</small><strong id="mappedGrade"></strong></div><div><small id="actionLabel">建议动作</small><strong id="action"></strong></div><p id="summary"></p></div></div>
 <div id="flowTrace" hidden></div><button id="editFlow" class="secondary" hidden>修改原文并重跑</button>
 <div class="panel detail" id="detail"></div><p id="copyMsg" role="status"></p></section></main>
 <dialog id="dialog"><div class="dialogHead"><h2 id="dialogTitle"></h2><button type="button" id="close" aria-label="关闭">×</button></div><div id="dialogBody"></div></dialog>

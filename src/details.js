@@ -24,6 +24,22 @@
   }
 
   function renderBasis(panel, record) {
+    if (record.serviceResult) {
+      panel.append(el("h3","pd-heading",record.illustrative ? "服务回包示例" : "导入的服务结果"));
+      const facts = el("dl","pd-facts");
+      const cal = record.calibration;
+      for (const [label, value] of [
+        ["原演示档",record.demoGrade], ["服务内容档",record.contentGrade ?? "待映射"],
+        ["平台配置分",record.platformScore], ["展示档",record.displayGrade ?? "待映射"],
+        ["分档版本",record.gradingVersion], ["平台映射版本",record.mappingVersion],
+        ["观察窗",record.windowLabel], ["场景",record.scenario], ["服务退化层",cal?.fallback_level],
+        ["命中分组",cal?.fallback_basis], ["参数版本",cal?.version], ["可信度修正记录",cal?.confidence_adjustment]
+      ]) {
+        facts.append(el("dt","",label),el("dd","",value??missing));
+      }
+      panel.append(facts);
+      return;
+    }
     if (record.flowSteps?.length) {
       panel.append(el("h3", "pd-heading", "这次结论的依据"));
       const basis = el("dl", "pd-facts");

@@ -69,6 +69,10 @@
     byId("resultTitle").textContent = record.title;
     byId("resultMeta").textContent = [record.project,record.platform,record.id].filter(Boolean).join("  /  ");
     let probabilityTitle = "下架概率";
+    if (record.serviceResult) {
+      const source = record.illustrative ? "示例回包" : "服务回包";
+      probabilityTitle = source + " · 下架概率（" + record.windowLabel + "）";
+    }
     if (record.kind === "历史研判") probabilityTitle = "示例下架概率";
     if (record.flowSteps?.length && Number.isFinite(record.probability)) {
       const days = runInputs.get(record)?.windowDays;
@@ -76,14 +80,18 @@
     }
     byId("probLabel").textContent = probabilityTitle;
     byId("prob").textContent = Number.isFinite(record.probability) ? record.probability+"%" : "未估计";
-    byId("range").textContent = record.interval ? (record.kind === "历史研判" ? "演示区间 " : "估计区间 ")+record.interval.join("% – ")+"%" : "区间未提供";
+    const rangeLabel=record.serviceResult ? "Wilson 区间 " : record.kind === "历史研判" ? "演示区间 " : "估计区间 ";
+    byId("range").textContent = record.interval ? rangeLabel+record.interval.join("% – ")+"%" : "区间未提供";
+    byId("gradeLabel").textContent=record.serviceResult ? "服务内容档（四档）" : "演示档位";
     byId("grade").textContent = record.grade || "未定档";
+    byId("mappedFields").hidden=!record.serviceResult;
+    byId("mappedGrade").textContent=record.serviceResult ? (record.platformScore??"分值待补")+" → "+(record.displayGrade??"待映射") : "";
     byId("actionLabel").textContent = record.kind === "历史研判" ? "示例复核建议" : "建议动作";
     byId("action").textContent = record.action;
     byId("summary").textContent = record.summary;
     byId("copyMsg").textContent = "";
     window.renderFlow(byId("flowTrace"),record);
-    byId("editFlow").hidden = !runInputs.has(record) && !record.url;
+    byId("editFlow").hidden = record.serviceResult || (!runInputs.has(record) && !record.url);
     byId("editFlow").textContent = runInputs.has(record) ? "修改原文并重跑" : "补充原文，按流程研判";
     window.renderDetails(byId("detail"),record);
     focusView();
@@ -133,16 +141,17 @@
     return record;
   }
   function snapshot(loadSample) {
-    modal("导入研判快照");
-    note(dialogBody,"粘贴本地演示契约 JSON，或读取一份 JSON 文件。项目与任务字段保留在当前页面。");
+    modal("导入快照或服务结果");
+    note(dialogBody,"选择一种示例，或读取 JSON 文件。演示快照在本地试算；服务结果按回包展示四档、平台映射和校准明细。");
     const editor=el("textarea");editor.className="jsonText";editor.setAttribute("aria-label","研判快照 JSON");editor.spellcheck=false;
     const fill=()=>{editor.value=JSON.stringify(window.DemoExample,null,2);status.textContent="已载入虚构样例，可编辑后试算。";};
+    const fillService=()=>{editor.value=JSON.stringify(window.ServiceExample,null,2);status.textContent="已载入虚构的接口回包示例，字段名仅用于演示适配。";};
     const status=el("div","","msg");status.setAttribute("role","status");
     const actions=el("div",undefined,"dialogActions");
     const file=el("input");file.type="file";file.accept=".json,application/json";file.hidden=true;
-    const run=button("计算概率",()=>{try {if(editor.value.length>3000000)throw new Error("快照超过 3 MB。");let payload;try{payload=JSON.parse(editor.value)}catch{throw new Error("JSON 格式有误，请检查后再试。")}show(evaluate(payload));}catch(e){status.textContent=e.message;status.className="error";}},"primary");
+    const run=button("查看结果",()=>{try {if(editor.value.length>3000000)throw new Error("快照超过 3 MB。");let payload;try{payload=JSON.parse(editor.value)}catch{throw new Error("JSON 格式有误，请检查后再试。")}show(evaluate(payload));}catch(e){status.textContent=e.message;status.className="error";}},"primary");
     file.onchange=async()=>{try{const f=file.files[0];if(!f)return;if(f.size>3000000)throw new Error("请选择 3 MB 以内的 JSON 文件。");editor.value=await f.text();status.textContent="已读取 "+f.name;}catch(e){status.textContent=e.message}};
-    actions.append(run,button("载入示例",fill,"secondary"),button("选择 JSON 文件",()=>file.click(),"secondary"),file);
+    actions.append(run,button("演示五档示例",fill,"secondary"),button("服务四档示例",fillService,"secondary"),button("选择 JSON 文件",()=>file.click(),"secondary"),file);
     dialogBody.append(editor,actions,status);if(loadSample)fill();
   }
   function batch(){

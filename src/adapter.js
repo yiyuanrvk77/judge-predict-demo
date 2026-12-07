@@ -133,8 +133,100 @@
       layer: exact.length ? "平台 × 内容档 × 场景" : "平台 × 内容档"};
   }
 
+  const legacyGrades = ["无","低","中","高","极高"];
+
+  function validateMapping(table, scale, label) {
+    if (!isObject(table) || !hasText(table.version) || table.content_grade_version !== scale.version ||
+        !Array.isArray(table.rows)) throw Error(label + "缺版本、四档版本不匹配或缺少映射行");
+    for (const row of table.rows) {
+      if (!isObject(row) || !scale.ids.includes(row.content_grade)) throw Error(label + "含四档字典以外的标识");
+    }
+  }
+
+  function serviceGrades(p, notes) {
+    const scale = p.content_grade_scale;
+    if (!isObject(scale) || !hasText(scale.version) || !Array.isArray(scale.ids) || scale.ids.length !== 4 ||
+        !scale.ids.every(hasText) || new Set(scale.ids).size !== 4) throw Error("需要有版本的四档字典，包含四个不同的档位标识");
+    const legacy = p.legacy_grade ?? null;
+    let content = p.content_grade ?? null;
+    if (legacy !== null && !legacyGrades.includes(legacy)) throw Error("演示五档值无效");
+    if (content !== null && !scale.ids.includes(content)) throw Error("服务内容档不在对应版本的四档字典内");
+    if (p.legacy_mapping != null) {
+      validateMapping(p.legacy_mapping, scale, "五档对照表");
+      const rows = p.legacy_mapping.rows;
+      const lookup = new Map(rows.map(row => [row.legacy_grade, row.content_grade]));
+      if (rows.length !== 5 || !legacyGrades.every(id => lookup.has(id))) throw Error("五档对照表必须完整、唯一地覆盖五个演示档位");
+      if (legacy !== null) {
+        const mapped = lookup.get(legacy);
+        if (content !== null && content !== mapped) throw Error("五档映射与服务返回的四档冲突");
+        content = mapped;
+      }
+    }
+    if (content === null) notes.push(legacy === null ? "服务未提供内容档" : "演示五档待提供版本化对照表");
+    const score = p.platform_score ?? null;
+    if (score !== null && !finite(score)) throw Error("平台分须为有限数值");
+    let display = null;
+    const table = p.platform_mapping;
+    if (table != null) {
+      validateMapping(table, scale, "平台分映射表");
+      const lookup = new Map();
+      for (const row of table.rows) {
+        if (!hasText(row.platform) || !finite(row.platform_score) || !hasText(row.display_grade)) throw Error("平台分映射行缺少平台、分值或展示档");
+        const key = JSON.stringify([row.platform, row.content_grade, row.platform_score]);
+        if (lookup.has(key)) throw Error("平台分映射表存在重复键");
+        lookup.set(key, row.display_grade);
+      }
+      display = lookup.get(JSON.stringify([p.platform, content, score])) ?? null;
+    }
+    if (p.display_grade != null && (!hasText(p.display_grade) || (display !== null && display !== p.display_grade))) {
+      throw Error("上游展示档格式无效或与平台分映射冲突");
+    }
+    if (display === null) notes.push(score === null ? "平台分未提供，展示档待映射" : "展示档待匹配平台、四档与分值的映射行");
+    return {demoGrade:legacy, contentGrade:content, platformScore:score, displayGrade:display,
+      gradingVersion:scale.version, legacyMappingVersion:p.legacy_mapping?.version ?? null, mappingVersion:table?.version ?? null};
+  }
+
+  // This proposed import format carries a service's already-calibrated point and interval.
+  function adaptServiceResult(p) {
+    if (!isObject(p) || p.schema !== "judge-service-result/v1") throw Error("需要 judge-service-result/v1 服务结果对象");
+    if (![p.id,p.title,p.subject,p.platform].every(hasText)) throw Error("服务结果缺少记录 ID、标题、主体或平台");
+    if (p.illustrative != null && typeof p.illustrative !== "boolean") throw Error("示例标记须为布尔值");
+    const notes = [];
+    const grades = serviceGrades(p, notes);
+    const cal = p.calibration;
+    if (cal != null && !isObject(cal)) throw Error("服务校准结果须为对象");
+    const probability = cal?.probability_pct ?? null;
+    const interval = cal?.wilson_interval_pct ?? null;
+    const percent = value => finite(value) && value >= 0 && value <= 100;
+    if (probability !== null && !percent(probability)) throw Error("服务概率必须为 0 至 100 的百分数");
+    if (interval !== null && (!Array.isArray(interval) || interval.length !== 2 ||
+        !interval.every(percent) || interval[0] > interval[1])) throw Error("Wilson 区间应为从低到高的两个百分数");
+    const days = cal?.window_days ?? null;
+    if (days !== null && ![7,30].includes(days)) throw Error("观察窗须为 7、30 或未分窗的 null");
+    if (cal?.scenario != null && !hasText(cal.scenario)) throw Error("场景须为标识文本或 null");
+    if (cal?.version != null && !hasText(cal.version)) throw Error("校准参数版本须为文本");
+    if (cal?.fallback_level != null && !hasText(cal.fallback_level) && !Number.isSafeInteger(cal.fallback_level)) throw Error("退化层须为服务提供的整数或标识");
+    if (probability === null) notes.push("服务未返回下架概率");
+    if (interval === null) notes.push("服务未返回 Wilson 区间");
+    if (cal && (!hasText(cal.version) || cal.fallback_level == null || cal.confidence_adjustment == null)) notes.push("校准审计字段待补齐");
+    const windowLabel = days !== null ? days + " 日" : cal && Object.hasOwn(cal, "window_days") ? "旧键未分窗" : "观察窗未提供";
+    const summary = [p.illustrative ? "虚构服务回包示例" : "导入的服务结果", ...notes].join("。") + "。";
+    return {
+      id:p.id, title:p.title, subject:p.subject, project:hasText(p.project) ? p.project : "", platform:p.platform,
+      kind:"服务结果回放", serviceResult:true, illustrative:p.illustrative === true, url:"",
+      ...grades, grade:grades.contentGrade ?? "待映射", windowDays:days, windowLabel, scenario:cal?.scenario ?? null,
+      probability, interval, calibration:cal ?? null, action:hasText(p.action) ? p.action : "未提供",
+      modelSeconds:null, summary, sample:[windowLabel, cal?.scenario, cal?.version].filter(Boolean).join(" · "),
+      groups:[group("四档与展示映射",{演示原档:grades.demoGrade,服务内容档:grades.contentGrade,
+        平台分:grades.platformScore,展示档:grades.displayGrade,四档字典:p.content_grade_scale,
+        五档对照版本:grades.legacyMappingVersion,平台映射版本:grades.mappingVersion}),
+        group("服务校准回包",cal ?? {}), group("对接状态",{说明:summary})]
+    };
+  }
+
   function evaluate(payload) {
-    if (!isObject(payload) || payload.schema !== "judge-demo/v1") throw Error("请选择 schema 为 judge-demo/v1 的单条 JSON 对象");
+    if (payload?.schema === "judge-service-result/v1") return adaptServiceResult(payload);
+    if (!isObject(payload) || payload.schema !== "judge-demo/v1") throw Error("支持的单条 JSON 契约为 judge-demo/v1 或 judge-service-result/v1");
     const {project, task, content, snapshot, grading} = payload;
     if (![project,task,content,snapshot].every(isObject)) throw Error("导入数据需要 project、task、content 和 snapshot 对象");
     if (![project.id,project.name,project.subject,content.platform,content.title,snapshot.id].every(hasText)) {
@@ -192,5 +284,5 @@
       ]
     };
   }
-  window.PredictAdapter = Object.freeze({evaluate});
+  window.PredictAdapter = Object.freeze({evaluate, adaptServiceResult});
 })();
