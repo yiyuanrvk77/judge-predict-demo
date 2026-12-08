@@ -17,7 +17,7 @@ const sample = {
 };
 const env = {window: {}};
 vm.runInNewContext(fs.readFileSync(path.join(source, 'adapter.js'), 'utf8'), env);
-const {evaluate} = env.window.PredictAdapter;
+const {evaluate, isServiceEnvelope} = env.window.PredictAdapter;
 
 function run(edit) {
   const input = structuredClone(sample);
@@ -110,14 +110,18 @@ console.log('Verified four-grade mapping, independent display grades and read-on
 
 function replay(name, edit) {
   const input = structuredClone(examples[name]);
-  if (edit) edit(input, input.judgement.system);
+  const body = input.data?.snapshot ?? input.result?.flow?.result ?? input;
+  if (edit) edit(body, body.judgement?.system ?? body.prediction);
   const original = JSON.stringify(input);
   const out = evaluate(input);
   assert.equal(JSON.stringify(out.rawEnvelope), original, 'replay retains all fields');
   assert.equal(JSON.stringify(input), original, 'import does not mutate the envelope');
+  assert.equal(out.serviceEnvelope,body);
   return out;
 }
 const normal = replay('normal');
+assert.equal(normal.persistShape,'persist');
+assert.equal(Object.hasOwn(normal.serviceEnvelope,'payload_version'),false);
 assert.equal(normal.persistResult,true);
 assert.equal(normal.grade,'低有');
 assert.equal(normal.displayGrade,'中');
@@ -132,12 +136,23 @@ assert.deepEqual(normal.lookup,examples.normal.judgement.system.lookup);
 assert.deepEqual(normal.risk,examples.normal.judgement.system.risk);
 assert.equal(normal.windowDays,null);
 const missing = replay('insufficient');
+assert.equal(missing.persistShape,'callback');
+assert.equal(Object.hasOwn(missing.serviceEnvelope,'version'),false);
+assert.equal(Object.hasOwn(missing.serviceEnvelope,'persisted'),false);
 assert.equal(missing.insufficient,true);
 assert.equal(missing.probability,null);
 assert.equal(missing.interval,null);
 assert.equal(missing.contentGrade,null);
 assert.equal(missing.displayGrade,null);
 assert.equal(missing.subjectState,'none');
+assert.equal(missing.gradePlaceholder,true);
+assert.equal(missing.finalGrade,null);
+assert.equal(missing.platformScore,null);
+assert.equal(missing.system.content_grade,'无');
+assert.equal(missing.system.action.code,'insufficient');
+assert.equal(missing.rawEnvelope.judgement.legal.degraded,true);
+assert.equal(missing.rawEnvelope.judgement.legal.docs_count,0);
+assert.equal(replay('normal',(_,s)=>s.content_grade='无').gradePlaceholder,false);
 for (const evidence_level of ['A','B','C','D']) {
   assert.equal(replay('normal',(_,s)=>s.evidence_level=evidence_level).evidenceLevel,evidence_level);
 }
@@ -168,12 +183,96 @@ const t0 = replay('normal',(_,s)=>{ s.t0=true;s.wide=true;s.predicted_rate=null;
 assert.equal(t0.t0,true);
 assert.equal(t0.probability,null);
 assert.deepEqual(Array.from(t0.interval),[10,80]);
+const snapshot = replay('t0');
+assert.equal(snapshot.persistShape,'sync_snapshot');
+assert.equal(snapshot.snapshotResult,true);
+assert.equal(snapshot.persistResult,false);
+assert.equal(snapshot.rawEnvelope.data.snapshot,snapshot.serviceEnvelope);
+assert.equal(snapshot.system,snapshot.rawEnvelope.data.snapshot.prediction);
+assert.equal(snapshot.probability,null);
+assert.equal(snapshot.insufficient,false);
+assert.equal(snapshot.wide,true);
+assert.equal(snapshot.contentGrade,null);
+assert.equal(snapshot.id,null);
+assert.equal(snapshot.distributionN,64);
+assert.equal(snapshot.provisionalRate.grades,snapshot.distributionGrades);
+assert.equal(snapshot.dag.submitted,false);
+assert.equal(snapshot.action,snapshot.system.action.text);
+assert.deepEqual(Array.from(snapshot.interval),[0,72]);
 for (const edit of [
-  p=>p.judgement_id='js-123', p=>p.callback.judgement_id='js-000000000000',
+  p=>p.code=400,p=>p.data.dag.submitted=true,p=>p.data.snapshot.prediction.interval.high=1.2,
+  p=>p.data.snapshot.prediction.interval.n=-1,p=>p.data.snapshot.prediction.interval.method='wilson',
+  p=>p.data.snapshot.prediction.predicted_rate=0,p=>p.data.snapshot.prediction.t0=false,
+  p=>delete p.data.snapshot.prediction,p=>delete p.data.snapshot.preprocess
+]) {
+  const invalid=structuredClone(examples.t0);
+  edit(invalid);assert.throws(()=>evaluate(invalid));
+}
+for (const edit of [
+  p=>p.judgement_id='js-123', p=>p.callback={judgement_id:'js-000000000000'},
   p=>p.persist_backend='other',p=>p.persisted=true,p=>p.version='2.0.0',
   p=>p.payload_version='2.0',p=>p.event='other',p=>delete p.judgement.detail,
   (_,s)=>s.content_grade='极高',(_,s)=>s.final_grade='C1',(_,s)=>s.evidence_level='E',
   (_,s)=>s.subject_state='other',(_,s)=>s.platform_score='7',(_,s)=>s.platform_score=0,(_,s)=>s.predicted_rate=35,
   (_,s)=>s.interval.low=2,(_,s)=>s.interval.low=0.9,(_,s)=>s.insufficient=true,(_,s)=>s.t0=true
 ]) assert.throws(()=>replay('normal',edit));
+const wrapped = replay('task_detail');
+assert.equal(wrapped.persistShape,'persist');
+assert.equal(wrapped.platformScore,null);
+assert.equal(wrapped.contentGrade,'低有');
+assert.equal(wrapped.finalGrade,'低');
+assert.equal(wrapped.displayGrade,wrapped.system.final_grade);
+const absent = replay('task_detail',(p,s)=>{delete p.features;delete p.legacy12;s.final_grade='高'});
+assert.equal(absent.finalGrade,'高','always replay the supplied final grade');
+assert.equal(absent.platformScore,null,'the mapping default is not a measured platform score');
+assert.ok(!absent.rawEnvelope.result.flow.result.features);
+const withoutEvent = replay('normal',p=>delete p.event);
+assert.equal(withoutEvent.persistShape,'persist');
+for (const fixture of Object.values(examples)) assert.ok(isServiceEnvelope(fixture));
+assert.equal(isServiceEnvelope(examples),false);
+assert.equal(isServiceEnvelope(sample),false);
+const wrappedCallback = {result:{flow:{result:examples.insufficient}}};
+assert.equal(evaluate(wrappedCallback).persistShape,'callback');
+assert.equal(evaluate(wrappedCallback).rawEnvelope,wrappedCallback);
+const callbackContainer = {callback:examples.insufficient};
+assert.equal(evaluate(callbackContainer).serviceEnvelope,examples.insufficient);
+assert.equal(evaluate(callbackContainer).rawEnvelope,callbackContainer);
+// A task result and the callback embedded in it must replay the same judgement.
+for (const fixture of [examples.normal, examples.insufficient]) {
+  const persisted=structuredClone(fixture);
+  delete persisted.payload_version;
+  Object.assign(persisted,{version:"1.0.0",persisted:false,persist_backend:"callback"});
+  const callback=structuredClone(fixture);
+  delete callback.version;delete callback.persisted;delete callback.persist_backend;
+  callback.payload_version="1.0";
+  persisted.callback=callback;
+  const a=evaluate(persisted), b=evaluate(callback);
+  assert.equal(a.persistShape,"persist");assert.equal(b.persistShape,"callback");
+  assert.equal(a.rawEnvelope.callback,b.rawEnvelope);
+  assert.deepEqual(a.system,b.system);
+  assert.equal(a.gradePlaceholder,b.gradePlaceholder);
+  assert.deepEqual(a.legal,b.legal);
+}
+const nestedOutput = {result:{flow:{result:{judgement:examples.normal}}}};
+assert.equal(evaluate(nestedOutput).serviceEnvelope,examples.normal);
+assert.equal(isServiceEnvelope({result:{flow:{result:{}}}}),false);
+// Old offline samples used 12 hexadecimal characters and a combined metadata block.
+const hybrid = structuredClone(examples.normal);
+hybrid.payload_version='1.0';hybrid.judgement_id='js-0000000000f4';
+hybrid.callback={event:hybrid.event,task_ref:hybrid.task_ref,judgement_id:hybrid.judgement_id,payload_version:'1.0'};
+assert.equal(evaluate(hybrid).persistShape,'legacy_hybrid');
+for (const name of ['normal','insufficient']) {
+  assert.throws(()=>replay(name,p=>p.judgement_id='js-0000000000f4'));
+}
+const oldSnapshot=JSON.parse(fs.readFileSync(path.join(source,'example.json'),'utf8'));
+const audited=evaluate(oldSnapshot);
+assert.ok(audited.scoreLedger.length);
+const auditGroup=audited.groups.find(group=>group.name==='计分审计');
+const storedLedger=JSON.parse(auditGroup.fields.find(([key])=>key==='采纳与排除')[1]);
+assert.equal(JSON.stringify(audited.scoreLedger),JSON.stringify(storedLedger));
+const brokenAnchor = structuredClone(oldSnapshot);
+brokenAnchor.claims[0].anchor.quote = '位置或内容不符';
+const blocked = evaluate(brokenAnchor);
+assert.equal(blocked.probability,null);
+assert.ok(blocked.scoreBlockers.some(row=>row.claim_id===brokenAnchor.claims[0].id && row.code==='ANCHOR_UNVERIFIED'));
 console.log('Verified persist envelope, service authority, units, T0 and insufficient-evidence replay.');

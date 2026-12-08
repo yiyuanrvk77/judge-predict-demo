@@ -25,7 +25,7 @@ browser.PredictAdapter = {
 };
 vm.runInContext(read('flow.js'), sandbox, { filename: 'flow.js' });
 const engine = browser.FlowEngine;
-const steps = ['source', 'snapshot', 'claims', 'general', 'special', 'merge', 'grade', 'action', 'probability', 'trace'];
+const steps = ['source', 'snapshot', 'claims', 'general', 'special', 'merge', 'grade', 'action', 'freeze', 'probability', 'trace'];
 const tests = [];
 function test(label, check) { tests.push({ label, check }); }
 async function run(changes = {}) {
@@ -53,10 +53,24 @@ test('golden input, shared claims, cohort, and deduplication', async () => {
   const general = new Set(captured.general_candidates.map(key));
   assert.ok(captured.special_candidates.some(row => general.has(key(row))), 'missing cross-branch match');
   assert.match(record.merge, /重复\s*[1-9]/);
+  const audited = record.flowClaims.find(claim => claim.decisions.some(item => item.code === 'APPLIED'));
+  assert.ok(audited, 'expected a claim with a scored rule');
+  assert.equal(audited.action.code,'review');
+  assert.equal(audited.decisions.find(item=>item.code==='APPLIED').rule_version,'rules-v1');
+  assert.equal(audited.decisions.reduce((sum,item)=>sum+item.adopted_points,0),2);
+  assert.equal(audited.decisions.find(item=>item.code==='DUPLICATE_RULE_HIT').adopted_points,0);
+  assert.ok(record.flowClaims.some(claim=>claim.action.code==='watch_only'));
+  assert.equal(record.flowAudit.frozen.input_snapshot_id,captured.snapshot.id);
+  assert.ok(record.flowAudit.frozen.available_materials.every(asset=>asset.available_at<=record.flowAudit.frozen.prediction_at));
+  assert.equal(record.flowAudit.trace.branches.length,2);
+  assert.ok(record.flowAudit.trace.branches.every(branch=>branch.claim_version===record.flowAudit.frozen.claim_version));
 });
 test('evidence removed', async () => {
   const record = await run({ context: '', referenceFiles: [] });
   assert.equal(record.probability, null);
+  const blocked = record.flowClaims.find(claim=>claim.primary_reason==='COUNTEREVIDENCE_MISSING');
+  assert.equal(blocked.action.code,'collect_first');
+  assert.ok(blocked.decisions.every(item=>item.adopted_points===0));
   assert.equal((await run({ context: '', referenceFiles: ['主体甲本次活动截至2026年12月3日.pdf'] })).probability, null,
     'a filename does not supply evidence text');
 });
@@ -91,6 +105,9 @@ test('restricted source', async () => {
   assert.equal(unknown.probability, null);
   assert.equal(unknown.flowClaims.length, 0);
   assert.equal(captured, undefined);
+  const media = await run({ source:'ordinary',media:'authoritative',originalSource:'来源甲',citationSource:'来源乙' });
+  assert.equal(captured,undefined,'verified media choice should block both branches before scoring');
+  assert.match(media.flowSteps[0].detail,/原始来源 来源甲.*文中引用 来源乙.*权威媒体/);
 });
 test('general rule still runs with the project-specific branch switched off', async () => {
   const record = await run({ topic: 'general' });
