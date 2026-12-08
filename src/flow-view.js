@@ -5,7 +5,7 @@
     source: ["D−1 / D2", "来源核验"], snapshot: ["D0", "材料快照"],
     claims: ["D1 / D1.5", "共享主张"], general: ["通用线", "主体与通用规则"],
     special: ["专项线", "项目与专项规则"], merge: ["D4.5", "语境核验与去重"],
-    grade: ["D6", "计分定档"], action: ["D7 / D7.5", "建议动作"],
+    grade: ["D6", "计分定档"], action: ["D7", "逐条主张动作"], freeze: ["D7.5", "预测材料冻结"],
     probability: ["D8", "概率校准"], trace: ["D9", "留痕与回流"]
   };
   const statusLabels = {
@@ -18,6 +18,7 @@
     assertion: "直接陈述", quotation: "转引", negated: "否定", clarification: "澄清",
     opinion: "个人观点", question: "疑问", unknown: "归属待核"
   };
+  const evidenceStates = {verified:"已核验",located:"已定位",pending:"待核",missing:"缺证",excluded:"已排除"};
   let viewNumber = 0;
 
   function make(tag, cls, text) {
@@ -108,6 +109,20 @@
     if (anchors.length) origin.append(paged(anchors, originLabel, "证据位置"));
     else origin.append(originLabel({}));
     box.append(summary, quote, meta, origin);
+    if (claim.action) box.append(make("p","fv-detail-body",claim.action.text+" · "+claim.action.reason));
+    for (const decision of claim.decisions??[]) {
+      const audit = make("dl","fv-claim-meta");
+      const scores = [decision.original_points,decision.adjusted_points,decision.adopted_points];
+      const fields = [
+        ["核验分支",decision.branch], ["原因码",decision.code],
+        ["证据状态",evidenceStates[decision.evidence_status]??decision.evidence_status],
+        ["规则版本",decision.rule_version??"未命中"],
+        ["原始 / 调整 / 采纳分",scores.map(value=>value??"—").join(" / ")],
+        ["核验依据",decision.reason]
+      ];
+      for (const [label,value] of fields) audit.append(make("dt","",label),make("dd","",value));
+      box.append(audit);
+    }
     return box;
   }
 
@@ -170,6 +185,9 @@
           return claimDetails(claim, text.slice(0, 42).join("") + (text.length > 42 ? "…" : ""));
         }, "共享主张原句"));
       }
+      if (step.id === "action" && claims.size) {
+        info.append(paged(Array.from(claims.values()),claim=>claimDetails(claim,claim.action?.text??"待核"),"逐条主张动作"));
+      }
     }
 
     function control(id) {
@@ -219,18 +237,7 @@
       single("merge");
     }
     single("grade");
-    const outputs = [control("action"), control("probability")].filter(Boolean);
-    if (outputs.length === 2) {
-      const pair = make("div", "fv-branches fv-outputs");
-      pair.setAttribute("aria-label", "定档后的建议动作与概率估计");
-      pair.append(...outputs);
-      diagram.append(wire("fork fv-output-wire"), pair, wire("join fv-output-wire"));
-      const trace = control("trace");
-      if (trace) diagram.append(trace);
-    } else {
-      if (outputs.length) diagram.append(wire("down"), outputs[0]);
-      single("trace");
-    }
+    single("action"); single("freeze"); single("probability"); single("trace");
     const firstConcern = Array.from(steps.values()).find(step => /缺证|待核|受阻|失败|缺失|待补/.test(statusOf(step)));
     select(firstConcern || steps.get("merge") || steps.values().next().value);
     grid.append(diagram, info);

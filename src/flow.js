@@ -13,6 +13,8 @@
   const assetNames = {title:"标题", body:"正文", transcript:"ASR 转写", ocr:"OCR 文字", terms:"投前参考材料"};
   const stanceNames = {assertion:"直接陈述",quotation:"转引",negated:"否定",clarification:"澄清",opinion:"个人观点",question:"疑问",unknown:"归属待核"};
   const sourceNames = {ordinary:"普通来源",restricted:"受限来源",unknown:"来源待核"};
+  const mediaNames = {ordinary:"普通来源",authoritative:"权威媒体",official:"官方机构",unknown:"媒体层级待核"};
+  const branchVersion = "local-branch-v2";
   const now = () => performance.now();
   const group = (name, fields) => ({name, fields});
   let sequence = 0;
@@ -25,7 +27,14 @@
     if (assets.some(asset => asset.text.length > 80000))
       throw Error("单个原文字段超过本地演示的 8 万字符上限。请按文章分条运行。");
     const source = Object.hasOwn(sourceNames, raw.source) ? raw.source : "unknown";
-    return Object.freeze({id, at, assets:Object.freeze(assets), source, url:text("url").trim(), subject:text("subject").trim(),
+    const media = Object.hasOwn(mediaNames,raw.media) ? raw.media : "unknown";
+    const provenance = Object.freeze({
+      current_account:text("author").trim(), original_source:text("originalSource").trim(),
+      cited_source:text("citationSource").trim(), media_tier:media, verification:"manual_input"
+    });
+    const effectiveSource = ["authoritative","official"].includes(media) ? "restricted" : source;
+    return Object.freeze({id, at, assets:Object.freeze(assets), source:effectiveSource, provenance,
+      url:text("url").trim(), subject:text("subject").trim(),
       author:text("author").trim(), platform:text("platform").trim(), topic:raw.topic === "activity" ? "activity" : "general",
       windowDays:Number(raw.windowDays), files:Object.freeze(Array.isArray(raw.referenceFiles) ? raw.referenceFiles.filter(file => typeof file === "string").slice() : [])});
   }
@@ -101,7 +110,7 @@
     const started = performance.now();
     const {branch,claims,scope,generalScope,reference,at,author} = job;
     const specific = branch === "special";
-    const rows = [], notes = [];
+    const rows = [], notes = [], findings = [];
     const categories = [
       ["侮辱",/辱骂|侮辱|蠢货|废物/], ["诽谤",/诽谤|造假|诈骗|伪造/],
       ["误导",/误导|虚假宣传|以次充好/], ["隐私",/隐私|身份证号|住址|手机号|电话号码/],
@@ -138,47 +147,56 @@
     for (const c of claims) {
       if (specific && !scope) break;
       const prefix = c.id + " · ";
-      function row(dimension,rule,review,reason) {
+      function finding(code, reason, evidence_status, candidate = null, duplicate_of = null) {
+        findings.push({claim_id:c.id,code,reason,evidence_status,candidate,duplicate_of});
+        notes.push(prefix+reason);
+      }
+      function row(dimension,rule,review,code,reason,evidence_status) {
         const r = {claim_id:c.id,claim_version:c.version,available_at:at,dimension,canonical_rule_id:rule,
           rule_version:rule === "DEMO-R1" ? "rules-v1" : "待接入",review,reason};
         if (specific) Object.assign(r,{project_id:"DEMO-P01",topic_id:"DEMO-T01"});
         if (review === "verified") r.evidence = {asset_id:reference.id,version:reference.version,quote:reference.text};
-        rows.push(r); notes.push(prefix+reason);
+        rows.push(r);
+        finding(code,reason,evidence_status,r);
       }
       if ((specific ? scope : generalScope) && datesByClaim.has(c.id)) {
         const date=datesByClaim.get(c.id);
-        if (conflictingDates) row("活动事实","DEMO-R1","pending","同一活动在原文有多个截止日期，需核实版本和语境。");
-        else if (firstClaimByDate.has(date)) notes.push(prefix+"与 "+firstClaimByDate.get(date)+" 指向同一截止日期，保留原句，合并核验。");
-        else if (!author) row("活动事实","DEMO-R1","pending","有明确截止日期，原文发言人待补。");
-        else if (referenceDate === null) row("活动事实","DEMO-R1","pending","缺可核对的投前活动条款，须有主体和完整截止日期。");
-        else if (referenceDate === date) row("活动事实","DEMO-R1","excluded","原句日期与本次输入的活动条款一致。");
-        else row("活动事实","DEMO-R1","verified",specific ? "专项核对同一活动、同一日期条款，原句截止日期与材料不一致。" : "通用事实比对发现原句的截止日期与本次输入的活动条款不一致。");
+        if (!author) row("活动事实","DEMO-R1","pending","QUOTE_CONTEXT_UNVERIFIED","有明确截止日期，原文发言人待补。","located");
+        else if (conflictingDates) row("活动事实","DEMO-R1","pending","FACT_PENDING","同一活动在原文有多个截止日期，需核实版本和语境。","pending");
+        else if (firstClaimByDate.has(date)) finding("DUPLICATE_RULE_HIT","与 "+firstClaimByDate.get(date)+" 指向同一截止日期，保留原句，合并核验。","located",null,firstClaimByDate.get(date));
+        else if (referenceDate === null) row("活动事实","DEMO-R1","pending","COUNTEREVIDENCE_MISSING","缺可核对的投前活动条款，须有主体和完整截止日期。","missing");
+        else if (referenceDate === date) row("活动事实","DEMO-R1","excluded","NO_MATCH","原句日期与本次输入的活动条款一致。","verified");
+        else row("活动事实","DEMO-R1","verified","APPLIED",specific ? "专项核对同一活动、同一日期条款，原句截止日期与材料不一致。" : "通用事实比对发现原句的截止日期与本次输入的活动条款不一致。","verified");
         if (!firstClaimByDate.has(date)) firstClaimByDate.set(date,c.id);
         continue;
       }
       if (["question","quotation","negated","clarification","opinion"].includes(c.stance)) {
-        notes.push(prefix+"疑问、引用、否定、澄清或个人观点，排除自动计分。");
+        finding("NO_MATCH","疑问、引用、否定、澄清或个人观点，排除自动计分。","excluded");
         continue;
       }
       if (c.target && c.target !== job.subject) {
-        notes.push(prefix+"本句的行为人指向"+c.target+"，排除目标主体计分。"); continue;
+        finding("NO_MATCH","本句的行为人指向"+c.target+"，排除目标主体计分。","excluded"); continue;
       }
       if (!specific) {
         const hits = categories.filter(([,pattern]) => pattern.test(c.quote));
         for (const [dimension] of hits) row(dimension,"待核-"+dimension,"pending",
-          dimension+"线索仅作召回，须核对原句指向、事实及适用规则。");
+          !c.target ? "TARGET_UNVERIFIED" : c.stance === "unknown" ? "QUOTE_CONTEXT_UNVERIFIED" : "FACT_PENDING",
+          dimension+"线索仅作召回，须核对原句指向、事实及适用规则。","located");
         if (hits.length) continue;
       }
       if (c.field === "title" && !/活动于|截止|结束|截至|到期|延续至|持续至/.test(c.quote)) {
-        notes.push(prefix+"标题保留作上下文。");
+        finding("NO_MATCH","标题保留作上下文。","located");
         continue;
       }
-      if (c.stance === "unknown") notes.push(prefix+"多媒体原句已定位，发言归属待核。");
-      else if (!c.target) notes.push(prefix+"原句未明确指向所填主体，待核归属。");
-      else notes.push(prefix+"原句未匹配可核验条款。");
-      if (!specific) row("适用性","待核-原句","pending","原句归属或适用规则仍须人工核对。");
+      const code = !c.target ? "TARGET_UNVERIFIED" : c.stance === "unknown" ? "QUOTE_CONTEXT_UNVERIFIED" :
+        generalScope ? "NO_MATCH" : "RULE_UNAVAILABLE";
+      const reason = !c.target ? "原句未明确指向所填主体，待核归属。" :
+        c.stance === "unknown" ? "多媒体原句已定位，发言归属待核。" :
+        generalScope ? "原句未匹配可核验条款。" : "当前主体或平台未装载演示规则。";
+      if (!specific && code !== "NO_MATCH") row("适用性","待核-原句","pending",code,reason,"located");
+      else finding(code,reason,"located");
     }
-    return {rows, notes, ms:performance.now()-started};
+    return {rows, notes, findings, ms:performance.now()-started};
   }
 
   async function reviewBranches(common, useWorkers) {
@@ -219,25 +237,103 @@
     catch { return false; }
   }
 
+  function provenanceFields(s) {
+    const source = s.provenance;
+    return [["当前账号",source.current_account],["原始来源",source.original_source],
+      ["文中引用",source.cited_source],["媒体层级",mediaNames[source.media_tier]],["核验方式","表单自报"]];
+  }
+
+  function sourceDetail(s) {
+    return sourceNames[s.source]+"。"+provenanceFields(s).map(([label,value])=>label+" "+(value||"未提供")).join(" · ")+"。";
+  }
+
+  function freezeTrace(s, claims, grading) {
+    const materials = s.assets.map(({id,version,available_at,status})=>Object.freeze({id,version,available_at,status}));
+    return Object.freeze({
+      input_snapshot_id:s.id, evidence_cutoff_at:s.at, prediction_at:s.at,
+      available_materials:Object.freeze(materials), attachment_names:s.files, source:s.provenance,
+      claim_version:claims[0]?.version??null, grading_version:grading?.version??null
+    });
+  }
+
+  function claimAudits(claims, branches, grading, ledger) {
+    const verdicts = new Map();
+    const adoptedKeys = new Set();
+    const pointsByRule = new Map((grading?.rules??[]).map(rule=>[rule.id,rule.points]));
+    for (const entry of ledger??[]) {
+      verdicts.set(JSON.stringify([entry.主张,entry.维度,entry.规则]),entry);
+    }
+    const byClaim = new Map();
+    for (const [branch,result] of branches) {
+      for (const finding of result.findings) {
+        const row = finding.candidate;
+        const key = row ? JSON.stringify([row.claim_id,row.dimension,row.canonical_rule_id]) : null;
+        const final = verdicts.get(key);
+        let code = finding.code;
+        let reason = finding.reason;
+        let adopted = 0;
+        if (code === "APPLIED") {
+          if (final?.review === "conflict") {
+            code = "FACT_PENDING";
+            reason = final.理由;
+          } else if (final?.review !== "verified") {
+            code = "RULE_UNAVAILABLE";
+            reason = "生效计分规则或版本未通过核验。";
+          } else if (adoptedKeys.has(key)) {
+            code = "DUPLICATE_RULE_HIT";
+          } else {
+            adoptedKeys.add(key);
+            adopted = final.分数;
+          }
+        }
+        const points = row ? pointsByRule.get(row.canonical_rule_id)??null : null;
+        let items = byClaim.get(finding.claim_id);
+        if (!items) byClaim.set(finding.claim_id,items=[]);
+        items.push({
+          branch, code, reason, evidence_status:finding.evidence_status,
+          dimension:row?.dimension??null, rule_id:row?.canonical_rule_id??null,
+          rule_version:points===null?null:row.rule_version,
+          original_points:points, adjusted_points:row?.review==="verified"?points:points===null?null:0,
+          adopted_points:adopted, duplicate_of:finding.duplicate_of
+        });
+      }
+    }
+    return claims.map(claim=>{
+      const decisions = byClaim.get(claim.id)??[];
+      const blocked = decisions.find(({code})=>!["APPLIED","DUPLICATE_RULE_HIT","NO_MATCH"].includes(code));
+      const usable = decisions.some(({code})=>code==="APPLIED");
+      let action = {code:"watch_only",text:"仅关注",reason:"当前主张无可采用的计分规则。"};
+      if (blocked) action = {code:blocked.code==="COUNTEREVIDENCE_MISSING"?"collect_first":"review",
+        text:blocked.code==="COUNTEREVIDENCE_MISSING"?"先补证据":"待核验",reason:blocked.reason};
+      else if (usable) action = {code:"review",text:"人工核验原件与主体资格",reason:"已核对演示条款，需人工确认材料与提交资格。"};
+      return {...claim,action,decisions,primary_reason:blocked?.code??decisions[0]?.code??"NO_MATCH"};
+    });
+  }
+
   function earlyRecord(s,missingContent=false) {
     const restricted=s.source==="restricted";
     const action=missingContent?"待补原文":restricted?"转人工或仅监测":"补证或待核";
     const reason=missingContent?"缺少待研判原文。请提供标题、正文、OCR 或 ASR 文本。":restricted?
       "入口已标记受限来源，分流至人工核验或监测留档。":"来源资格待核，补齐来源材料后可重新研判。";
+    const frozen=freezeTrace(s,[],null);
+    const trace={snapshot_id:s.id,prediction_at:s.at,scheduling:"入口分流",
+      branches:["general","special"].map(branch=>({branch,version:branchVersion,status:"skipped",reason}))};
     const steps=[
-      {id:"source",label:"来源与账号核验",status:missingContent?"已记录":restricted?"受限":"待核",detail:sourceNames[s.source]+"。账号与来源为本地输入。"+(missingContent?"":reason)},
+      {id:"source",label:"来源与账号核验",status:missingContent?"已记录":restricted?"受限":"待核",detail:sourceDetail(s)+(missingContent?"":reason)},
       {id:"snapshot",label:"冻结输入材料",status:missingContent?"待补":"仅留档",detail:"已保留送审时提供的材料与版本，快照 "+s.id+"。"+(missingContent?reason:"")},
       ...[["claims","一次提取共享主张"],["general","通用线核验"],["special","专项线核验"],["merge","汇合去重与语境核验"],["grade","按证据计分定档"]]
         .map(([id,label])=>({id,label,status:"跳过",detail:reason})),
       {id:"action",label:"动作与材料快照",status:missingContent?"待补":restricted?"转人工":"待核",detail:action+"，输入冻结于 "+s.at+"。"},
+      {id:"freeze",label:"预测材料版本冻结",status:"已留档",detail:frozen},
       {id:"probability",label:"下架概率校准",status:"未估计",detail:reason},
-      {id:"trace",label:"留痕与监测回流",status:"本地留痕",detail:"入口分流记录已随本次结果保留。1 / 3 / 7 / 30 天监测尚未接入。"}
+      {id:"trace",label:"分支版本与耗时留痕",status:"本地留痕",detail:trace}
     ];
     return {id:"LOCAL-"+s.id,project:isDemoProject(s)?"示例项目 01":"本地原文研判",subject:s.subject||"主体待补",
       platform:s.platform||"平台待补",title:s.assets.find(a=>a.id==="title")?.text||"来源核验记录",url:s.url,kind:"本地计算",
       summary:reason,grade:"未定档",probability:null,interval:null,sample:reason,action,general:reason,special:reason,
       merge:"无待汇合分支。",modelSeconds:null,flowMode:"入口分流",flowClaims:[],flowSteps:steps,
-      groups:[group("来源与分流",[["发布账号",s.author],["来源标记",sourceNames[s.source]+"（表单自报）"],["动作",action],["观察窗",s.windowDays],["专题",s.topic],["附件名",s.files.join("、")]]),
+      flowAudit:{source:s.provenance,frozen,trace},
+      groups:[group("来源与分流",[...provenanceFields(s),["来源标记",sourceNames[s.source]+"（表单自报）"],["动作",action],["观察窗",s.windowDays],["专题",s.topic],["附件名",s.files.join("、")]]),
         group("冻结材料",[["快照 ID",s.id],["输入冻结时间",s.at],...s.assets.map(a=>[assetNames[a.id]+" · "+a.version,a.text])])]};
   }
 
@@ -305,13 +401,26 @@
     }
     if (!s.subject || r.grade==="待核") r.action="补证或待核";
     else if (selected) r.action="人工核对原件与主体资格";
-    r.flowMode=mode; r.flowClaims=claims;
+    r.flowMode=mode;
+    r.flowClaims=claimAudits(claims,[["通用线",general],["专项线",special]],grading,r.scoreLedger);
+    const frozen=freezeTrace(s,claims,grading);
+    const flowTrace={
+      snapshot_id:s.id, prediction_at:s.at, scheduling:mode,
+      branches:[["general",general,true],["special",special,scope]].map(([branch,result,applicable])=>({
+        branch,version:branchVersion,status:!applicable?"not_applicable":result.rows.some(row=>row.review==="pending")?"pending":"done",
+        claim_version:frozen.claim_version,rule_versions:[...new Set(result.rows.map(row=>row.rule_version).filter(value=>value!=="待接入"))],
+        judgement_ms:result.ms
+      })),
+      grading_version:grading?.version??null,calibration_version:selected?calibration.version:null,
+      verification_ms:verifyMs,evaluation_ms:evaluateMs
+    };
+    r.flowAudit={source:s.provenance,frozen,trace:flowTrace};
     const pending=rows=>rows.some(row=>row.review==="pending");
     const describeBranch=(result)=>mode+"。"+(result.notes.join("\n")||"本次没有可供核验的原句。");
     const elapsed=now()-began;
     r.flowSteps=[
       {id:"source",label:"来源与账号核验",status:s.source==="ordinary"?"已记录":"待核",
-        detail:sourceNames[s.source]+"（表单自报），账号 "+(s.author||"待补")+"，平台 "+(s.platform||"待补")+"。链接作为来源索引，媒体资质需由项目接口确认。"},
+        detail:sourceDetail(s)+"平台 "+(s.platform||"待补")+"。"},
       {id:"snapshot",label:"冻结输入材料",status:inputContent.length?"已冻结":"待补",
         detail:"快照 "+s.id+"，输入冻结于 "+s.at+"。包含 "+(s.assets.map(a=>assetNames[a.id]).join("、")||"0 项材料")+"。每项保留输入原文、版本和本地可用时间。",ms:freezeMs},
       {id:"claims",label:"一次提取共享主张",status:claims.length?"已提取":"待补",
@@ -320,14 +429,16 @@
       {id:"special",label:"专项线核验",status:!scope?"未适用":pending(special.rows)?"待核":special.rows.length?"已核验":"无命中",detail:describeBranch(special),ms:special.ms},
       {id:"merge",label:"汇合去重与语境核验",status:r.grade==="待核"?"待核":"已汇合",detail:r.merge+" 同一主张、维度、规则只记一次。"},
       {id:"grade",label:"按证据计分定档",status:r.grade,detail:r.grade==="待核"?"仍有待确认的原句、材料或规则。已核验明细见计分审计。":"使用 "+grading.version+" 的阈值，结果为「"+r.grade+"」。"},
-      {id:"action",label:"动作与材料快照",status:r.action,detail:"本次依据冻结于 "+s.at+"，建议「"+r.action+"」。仅记录本地输入，材料真实性与权利人资格由人工确认。"},
+      {id:"action",label:"逐条主张动作",status:"已给建议",detail:"逐条查看采用依据、待核项和补证建议。材料真实性与权利人资格由人工确认。"},
+      {id:"freeze",label:"预测材料版本冻结",status:"已冻结",detail:frozen},
       {id:"probability",label:"下架概率校准",status:selected?"已计算":"未估计",detail:selected?
         r.sample+"，虚构参数 "+calibration.version+"。按 (k + m × base) ÷ (n + m) 计算，即 ("+matched.k+" + "+matched.m+" × "+matched.base+") ÷ ("+matched.n+" + "+matched.m+") = "+r.probability+"%。此演示分组未发布区间。":reason+"。"},
-      {id:"trace",label:"留痕与监测回流",status:"本地留痕",detail:"本次从接收到组装结果实测 "+elapsed.toFixed(2)+" ms，分支壁钟 "+verifyMs.toFixed(2)+" ms（包含调度），汇合、计分和校准共 "+evaluateMs.toFixed(2)+" ms。1 / 3 / 7 / 30 天监测与离线校准尚未接入。"}
+      {id:"trace",label:"分支版本与耗时留痕",status:"本地留痕",detail:{...flowTrace,total_ms:elapsed}}
     ];
     r.groups.push(group("原句定位与发言归属",claims.map(c=>[c.id+" · "+stanceNames[c.stance],
       c.quote+"\n"+c.anchors.map(a=>assetNames[a.asset_id]+" ["+a.start_cp+", "+a.end_cp+")").join("、")+" · 发言人 "+c.speaker+" · 指向 "+(c.target||"待核")])),
-      group("本次双路核验",[["调度",mode],["通用线",describeBranch(general)],["专项线",describeBranch(special)],["输入冻结时间",at],["参考材料","本地输入，来源及真实性待独立核实。"]]));
+      group("本次双路核验",[["调度",mode],["通用线",describeBranch(general)],["专项线",describeBranch(special)],["输入冻结时间",at],["参考材料","本地输入，来源及真实性待独立核实。"]]),
+      group("版本留痕",[["D7.5 预测材料",frozen],["D9 执行记录",flowTrace]]));
     r.localComputeMs=now()-began;
     return r;
   }

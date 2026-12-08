@@ -34,13 +34,15 @@
     const system = record.system;
     const lookup = system.lookup;
     const interval = system.interval;
-    const envelope = record.rawEnvelope;
+    const envelope = record.serviceEnvelope??record.rawEnvelope;
     const lookupLevel = lookup?.level;
     panel.append(el("h3","pd-heading","线上研判依据"));
     const facts = el("dl","pd-facts");
     const fields = [
-      ["研判编号",envelope.judgement_id], ["任务引用",envelope.task_ref], ["回包版本",envelope.version],
-      ["内容档",system.content_grade || "未定档"], ["平台",system.platform_id], ["平台分",system.platform_score],
+      ["研判编号",envelope.judgement_id], ["任务引用",envelope.task_ref],
+      ["产物版本",envelope.version], ["回调载荷版本",envelope.payload_version],
+      ["内容档",record.gradePlaceholder ? "未判档（D 级占位）" : record.contentGrade??"未定档"],
+      ["平台",system.platform_id], ["平台分",system.platform_score??"未配置"],
       ["最终档",system.final_grade || "未定档"], ["最终档措辞",system.final_grade_v25],
       ["证据分级",system.evidence_level ? system.evidence_level+" · "+(evidenceLabels[system.evidence_level]??"") : null],
       ["评估主体",system.target_subject], ["主体状态",subjectLabels[system.subject_state]??system.subject_state],
@@ -57,7 +59,26 @@
     panel.append(facts);
   }
 
+  function renderSnapshot(panel,record) {
+    const {system,preprocess,dag}=record;
+    panel.append(el("h3","pd-heading","T0 同步快照"));
+    const facts=el("dl","pd-facts");
+    const fields=[
+      ["平台",preprocess.platform_name||record.platform],["平台分",record.platformScore??"未配置"],
+      ["证据分级",record.evidenceLevel],["快照版本",record.snapshot.version],
+      ["区间口径","平台历史各内容档的校准值全距"],["历史样本数",system.interval?.n],
+      ["历史内容档分布",record.distributionGrades],["区间来源",system.lookup?.level],
+      ["建议动作",system.action?.text],["DAG 状态",dag?.status],["说明",system.disclaimer]
+    ];
+    for (const [label,value] of fields) facts.append(el("dt","",label),el("dd","",value));
+    panel.append(facts);
+  }
+
   function renderBasis(panel, record) {
+    if (record.snapshotResult) {
+      renderSnapshot(panel,record);
+      return;
+    }
     if (record.persistResult) {
       renderPersistResult(panel,record);
       return;

@@ -51,40 +51,45 @@
       const key = JSON.stringify([row.claim_id, row.dimension, row.canonical_rule_id]);
       const label = [row.claim_id, row.canonical_rule_id].map(value => hasText(value) ? value : "未提供").join(" / ");
       const note = reason => lines.push(label + " · " + reason);
-      const pending = reason => {state.pending.add(reason); note("待核：" + reason);};
+      const pending = (code,reason) => {
+        state.blockers.push({claim_id:row.claim_id??null,branch:name,code,reason});
+        state.pending.add(reason);
+        note("待核：" + reason);
+      };
       if (name === "专项线") {
-        if (!hasText(row.project_id)) { pending("专项缺项目标识"); continue; }
+        if (!hasText(row.project_id)) { pending("RULE_UNAVAILABLE","专项缺项目标识"); continue; }
         if (row.project_id !== state.project.id) { note("项目不适用"); continue; }
         if (row.topic_id != null && row.topic_id !== state.content.topic_id) {
-          if (!hasText(state.content.topic_id)) pending("内容缺专题标识");
+          if (!hasText(state.content.topic_id)) pending("RULE_UNAVAILABLE","内容缺专题标识");
           else note("专题不适用");
           continue;
         }
       }
-      if (!claim || !hasText(row.dimension) || !hasText(row.canonical_rule_id)) { pending("候选规则或所引主张缺失"); continue; }
+      if (!claim || !hasText(row.dimension) || !hasText(row.canonical_rule_id)) { pending("RULE_UNAVAILABLE","候选规则或所引主张缺失"); continue; }
       if (row.claim_version !== claim.version || !inTime(row.available_at,state.prediction)) {
-        pending("分支核验迟到、缺时间或引用了不同的主张版本"); continue;
+        pending("ANCHOR_UNVERIFIED","分支核验迟到、缺时间或引用了不同的主张版本"); continue;
       }
-      if (!hasText(claim.speaker) || !hasText(claim.target) || !hasText(claim.stance)) { pending("发言归属或语境缺失"); continue; }
       const issue = checkAnchor(claim, state);
-      if (issue) { pending(issue); continue; }
-      if (claim.target !== state.project.subject || ["quotation","negated","clarification","opinion"].includes(claim.stance)) {
+      if (issue) { pending("ANCHOR_UNVERIFIED",issue); continue; }
+      if (!hasText(claim.target)) { pending("TARGET_UNVERIFIED","原句的实际指向待核"); continue; }
+      if (!hasText(claim.speaker) || !hasText(claim.stance)) { pending("QUOTE_CONTEXT_UNVERIFIED","发言归属或语境缺失"); continue; }
+      if (claim.target !== state.project.subject || ["quotation","negated","clarification","opinion","question"].includes(claim.stance)) {
         note("排除：" + (claim.target !== state.project.subject ? "指向其他主体" : "转引、否定、澄清或观点"));
         continue;
       }
-      if (claim.stance !== "assertion") { pending("主张语境未确认"); continue; }
+      if (claim.stance !== "assertion") { pending("QUOTE_CONTEXT_UNVERIFIED","主张语境未确认"); continue; }
       const rule = state.rules.get(row.canonical_rule_id);
       if (!rule || rule.dimension !== row.dimension || !hasText(rule.version) || row.rule_version !== rule.version ||
           !inTime(rule.available_at, state.prediction) || !finite(rule.points) || rule.points < 0) {
-        pending("计分规则未发布、缺失或版本不匹配"); continue;
+        pending("RULE_UNAVAILABLE","计分规则未发布、缺失或版本不匹配"); continue;
       }
-      if (!hasText(row.reason) || !["verified","excluded"].includes(row.review)) { pending("缺少核验结论或理由"); continue; }
+      if (!hasText(row.reason) || !["verified","excluded"].includes(row.review)) { pending("FACT_PENDING","缺少核验结论或理由"); continue; }
       if (row.review === "verified") {
         const ref = row.evidence;
         const asset = state.assets.get(ref?.asset_id);
         if (!eligibleSource(asset, state.cutoff) || !hasText(ref?.version) || ref.version !== asset.version ||
             !hasText(ref.quote) || !asset.text.includes(ref.quote)) {
-          pending("支持材料缺失、迟到或引用不符"); continue;
+          pending("COUNTEREVIDENCE_MISSING","支持材料缺失、迟到或引用不符"); continue;
         }
       }
       const previous = state.ledger.get(key);
@@ -92,7 +97,7 @@
         previous.review = "conflict";
         previous.分数 = null;
         previous.理由 = "两路结论冲突，暂停计分";
-        pending("两路对同一主张规则的采纳结论冲突"); continue;
+        pending("FACT_PENDING","两路对同一主张规则的采纳结论冲突"); continue;
       }
       const points = row.review === "verified" ? rule.points : 0;
       if (!previous) state.ledger.set(key, {主张: claim.id, 维度: row.dimension, 规则: rule.id, review: row.review, 分数: points, 理由: row.reason});
@@ -224,22 +229,49 @@
     };
   }
 
+  function serviceEnvelopeOf(input) {
+    if (!isObject(input)) return null;
+    if (Object.hasOwn(input,"code") && isObject(input.data?.snapshot)) return input.data.snapshot;
+    const taskResult = input.result?.flow?.result;
+    const direct = obj => isObject(obj) && isObject(obj.judgement) &&
+      (Object.hasOwn(obj,"judgement_id") || Object.hasOwn(obj,"payload_version") || Object.hasOwn(obj,"persist_backend"));
+    if (direct(input)) return input;
+    if (direct(taskResult)) return taskResult;
+    if (direct(taskResult?.judgement)) return taskResult.judgement;
+    if (direct(input.callback)) return input.callback;
+    return null;
+  }
+
   function validatePersistEnvelope(payload) {
-    if (!isObject(payload) || payload.event !== "judge_smart.completed" ||
-        payload.payload_version !== "1.0" || payload.version !== "1.0.0") throw Error("不支持的 persist 事件或版本");
-    if (!hasText(payload.task_ref) || typeof payload.judgement_id !== "string" ||
-        !/^js-[a-f0-9]{12}$/.test(payload.judgement_id)) throw Error("persist 回包缺少有效的 judgement_id 或 task_ref");
-    if (payload.persisted !== false || payload.persist_backend !== "callback") throw Error("该版本需要回调模式的 persist 回包");
-    if (![payload.judgement, payload.legacy12, payload.features, payload.callback].every(isObject)) {
-      throw Error("回包缺少 judgement、legacy12、features 或 callback 对象");
+    const hasPersist = ["version","persisted","persist_backend"].some(key => Object.hasOwn(payload,key));
+    const hasCallback = Object.hasOwn(payload,"payload_version");
+    if ((!hasPersist && !hasCallback) || (hasCallback && payload.payload_version !== "1.0") ||
+        (hasPersist && payload.version !== "1.0.0")) throw Error("不支持的研判产物或回调版本");
+    if (hasPersist && (payload.persisted !== false || payload.persist_backend !== "callback")) {
+      throw Error("该版本需要回调模式的 persist 产物");
     }
-    const judgement = payload.judgement;
-    if (![judgement.jev, judgement.detail, judgement.ext, judgement.system].every(isObject)) {
+    if ((hasCallback || Object.hasOwn(payload,"event")) && payload.event !== "judge_smart.completed") {
+      throw Error("不支持的研判事件");
+    }
+    const shape = hasPersist ? (hasCallback ? "legacy_hybrid" : "persist") : "callback";
+    const id = payload.judgement_id;
+    const currentID = typeof id === "string" && /^js-[a-f0-9]{24}$/.test(id);
+    const legacyID = shape === "legacy_hybrid" && typeof id === "string" && /^js-[a-f0-9]{12}$/.test(id);
+    if (!hasText(payload.task_ref) || (!currentID && !legacyID)) throw Error("回包缺少有效的 judgement_id 或 task_ref");
+    if (![payload.judgement.jev, payload.judgement.detail, payload.judgement.ext, payload.judgement.system].every(isObject)) {
       throw Error("judgement 需包含 jev、detail、ext 和 system 对象");
     }
-    for (const key of ["event", "task_ref", "judgement_id", "payload_version"]) {
-      if (payload.callback[key] !== payload[key]) throw Error("callback 与外层 " + key + " 不一致");
+    for (const key of ["legacy12","features","callback"]) {
+      if (Object.hasOwn(payload,key) && !isObject(payload[key])) throw Error(key + " 应为对象");
     }
+    if (payload.callback) {
+      for (const key of ["event", "task_ref", "judgement_id", "payload_version"]) {
+        if (Object.hasOwn(payload,key) && Object.hasOwn(payload.callback,key) && payload.callback[key] !== payload[key]) {
+          throw Error("callback 与外层 " + key + " 不一致");
+        }
+      }
+    }
+    return shape;
   }
 
   function validatePersistSystem(s) {
@@ -256,7 +288,8 @@
     if (!["A","B","C","D"].includes(s.evidence_level) || !["specified","auto","none"].includes(s.subject_state)) {
       throw Error("system 的证据等级或主体状态无效");
     }
-    if (!hasText(s.platform_id) || !finite(s.platform_score) || s.platform_score < 1 || s.platform_score > 10 ||
+    const validPlatformScore = s.platform_score === null || (finite(s.platform_score) && s.platform_score >= 1 && s.platform_score <= 10);
+    if (!hasText(s.platform_id) || !validPlatformScore ||
         typeof s.target_subject !== "string" ||
         ![s.action,s.risk,s.lookup].every(isObject) || !hasText(s.action.code) || !hasText(s.action.text)) {
       throw Error("system 缺少平台、主体、动作、风险或参数命中记录");
@@ -269,38 +302,73 @@
     if (s.t0 && s.predicted_rate !== null) throw Error("T0 回包的点值应为 null");
   }
 
-  function adaptPersistResult(payload) {
-    validatePersistEnvelope(payload);
+  function adaptPersistResult(input) {
+    const payload = serviceEnvelopeOf(input);
+    if (!payload) throw Error("请选择持久化产物、研判回调或包含它们的任务详情");
+    if (payload === input.data?.snapshot) return adaptSyncSnapshot(input);
+    const persistShape = validatePersistEnvelope(payload);
     const {system:s, detail} = payload.judgement;
     validatePersistSystem(s);
     // Change units for UI values only. Keep the full service payload for replay/export.
     const percent = ratio => Number((ratio * 100).toPrecision(15));
-    const content = s.content_grade || null;
-    const final = s.final_grade || null;
+    const gradePlaceholder = s.insufficient && s.evidence_level === "D";
+    const content = gradePlaceholder ? null : s.content_grade || null;
+    const final = gradePlaceholder ? null : s.final_grade || null;
     const windowLabel = "观察窗未提供";
     return {
       id:payload.judgement_id, taskRef:payload.task_ref, title:detail["事件标题"] || "研判回包 " + payload.task_ref,
       subject:s.target_subject, project:"", platform:s.platform_id, kind:"服务结果回放",
-      serviceResult:true, persistResult:true, illustrative:payload.illustrative === true, url:"",
+      serviceResult:true, persistResult:true, persistShape, illustrative:payload.illustrative === true || input.illustrative === true, url:"",
       demoGrade:null, grade:content, contentGrade:content, finalGrade:final, displayGrade:final,
-      finalGradeV25:s.final_grade_v25, platformScore:s.platform_score, evidenceLevel:s.evidence_level,
+      gradePlaceholder, finalGradeV25:gradePlaceholder ? null : s.final_grade_v25, platformScore:s.platform_score, evidenceLevel:s.evidence_level,
       subjectState:s.subject_state, reviewFlag:s.review_flag, wide:s.wide, t0:s.t0, insufficient:s.insufficient,
       probability:s.predicted_rate === null ? null : percent(s.predicted_rate),
       interval:s.interval === null ? null : [percent(s.interval.low),percent(s.interval.high)],
       windowDays:null, windowLabel, scenario:null, risk:s.risk, lookup:s.lookup, action:s.action.text,
-      calibration:s, system:s, rawEnvelope:payload, modelSeconds:null, sample:s.lookup.param_ref || "",
+      calibration:s, system:s, legal:payload.judgement.legal ?? null, rawEnvelope:input, serviceEnvelope:payload, modelSeconds:null, sample:s.lookup.param_ref || "",
       summary:[s.action.reason,s.disclaimer].filter(hasText).join(" "),
       groups:[group("服务判定 · system",s), group("基础研判 · jev",payload.judgement.jev),
         group("研判明细 · detail",detail), group("附加信息 · ext",payload.judgement.ext),
-        group("兼容字段 · legacy12",payload.legacy12), group("运行特征 · features",payload.features),
-        group("回调 · callback",payload.callback)]
+        ...[["法规服务 · legal",payload.judgement.legal],["装配快照",payload.assembly_snapshot],
+          ["兼容字段 · legacy12",payload.legacy12],["运行特征 · features",payload.features],["回调 · callback",payload.callback]]
+          .filter(([,value]) => isObject(value)).map(([name,value]) => group(name,value))]
+    };
+  }
+
+  function adaptSyncSnapshot(input) {
+    const {snapshot, dag, response_level} = input.data;
+    const {prediction, preprocess} = snapshot;
+    if (input.code !== 0 || response_level !== "t0" || snapshot.level !== "t0" || dag?.submitted !== false ||
+        !isObject(prediction) || !isObject(preprocess)) throw Error("需要有效的同步 T0 快照及未提交的 DAG 记录");
+    if (prediction.t0 !== true || prediction.wide !== true || prediction.predicted_rate !== null ||
+        prediction.lookup?.level !== "t0_distribution") throw Error("同步 T0 需要空点值和平台历史分布宽区间");
+    const interval = prediction.interval;
+    const validRatio = value => finite(value) && value >= 0 && value <= 1;
+    if (!isObject(interval) || interval.method !== "t0_distribution" || !validRatio(interval.low) ||
+        !validRatio(interval.high) || interval.high < interval.low || !Number.isSafeInteger(interval.n) || interval.n < 0) {
+      throw Error("同步 T0 的分布区间或历史样本数无效");
+    }
+    const provisionalRate = preprocess.provisional_rate ?? null;
+    const subject = preprocess.target_subject_name || preprocess.target_subject || "";
+    return {
+      id:null, taskRef:null, title:"T0 平台历史分布快照", kind:"同步快照", project:"", subject, platform:preprocess.platform_id,
+      serviceResult:true, persistResult:false, persistShape:"sync_snapshot", snapshotResult:true, illustrative:input.illustrative === true, url:"",
+      rawEnvelope:input, serviceEnvelope:snapshot, system:prediction, calibration:prediction, legal:snapshot.legal ?? null, snapshot, dag, preprocess, provisionalRate,
+      distributionN:interval.n, distributionGrades:provisionalRate?.grades ?? null, elapsedMs:snapshot.elapsed_ms ?? null,
+      demoGrade:null, grade:null, contentGrade:null, finalGrade:null, finalGradeV25:null, displayGrade:null, gradePlaceholder:false,
+      platformScore:preprocess.platform_score ?? null, subjectState:preprocess.subject_state ?? null,
+      evidenceLevel:preprocess.evidence_level ?? preprocess.evidence?.level ?? null, reviewFlag:preprocess.review_flag ?? null,
+      wide:true, t0:true, insufficient:false, probability:null, interval:[interval.low,interval.high].map(v => Number((100*v).toPrecision(15))),
+      lookup:prediction.lookup, risk:prediction.risk ?? null, action:prediction.action?.text ?? "未提供", summary:prediction.disclaimer ?? snapshot.disclaimer ?? "",
+      sample:"平台历史分布", windowDays:null, windowLabel:"观察窗未提供", modelSeconds:null,
+      groups:[group("平台分布预测 · prediction",prediction),group("预处理 · preprocess",preprocess),group("DAG 状态",dag),
+        ...(isObject(snapshot.legal) ? [group("法规服务 · legal",snapshot.legal)] : [])]
     };
   }
 
   function evaluate(payload) {
     if (payload?.schema === "judge-service-result/v1") return adaptServiceResult(payload);
-    if (isObject(payload) && payload.schema !== "judge-demo/v1" &&
-        (Object.hasOwn(payload,"judgement") || Object.hasOwn(payload,"event"))) return adaptPersistResult(payload);
+    if (payload?.schema !== "judge-demo/v1" && serviceEnvelopeOf(payload)) return adaptPersistResult(payload);
     if (!isObject(payload) || payload.schema !== "judge-demo/v1") throw Error("请选择单条 persist 回包、judge-demo/v1 快照或旧服务结果");
     const {project, task, content, snapshot, grading} = payload;
     if (![project,task,content,snapshot].every(isObject)) throw Error("导入数据需要 project、task、content 和 snapshot 对象");
@@ -312,7 +380,7 @@
     const state = {claims:primaryKey(Array.isArray(payload.claims) ? payload.claims : [],"主张"),
       assets:primaryKey(Array.isArray(snapshot.assets) ? snapshot.assets : [],"材料"),
       rules:primaryKey(Array.isArray(grading?.rules) ? grading.rules : [],"规则"),
-      project,content,cutoff,prediction,ledger:new Map(),assetCharacters:new Map(),pending:new Set(),duplicateCount:0};
+      project,content,cutoff,prediction,ledger:new Map(),assetCharacters:new Map(),pending:new Set(),blockers:[],duplicateCount:0};
     if (!Number.isFinite(prediction) || !Number.isFinite(cutoff) || cutoff > prediction) state.pending.add("冻结或预测时间缺失、顺序错误");
     if (payload.first_submitted_at != null && !(prediction <= timestamp(payload.first_submitted_at))) state.pending.add("预测晚于首次提交或提交时间不可解析");
     if (!Array.from(state.assets.values()).some(a => eligibleSource(a,cutoff))) state.pending.add("没有可用的投前材料");
@@ -320,7 +388,10 @@
     for (const claim of state.claims.values()) {
       if (!hasText(claim.version) || !inTime(claim.available_at,prediction)) state.pending.add("主张版本缺失或预测时尚不可用");
       const issue = checkAnchor(claim,state);
-      if (issue) state.pending.add(issue);
+      if (issue) {
+        state.pending.add(issue);
+        state.blockers.push({claim_id:claim.id,branch:null,code:"ANCHOR_UNVERIFIED",reason:issue});
+      }
     }
     if (!isObject(grading) || !hasText(grading.version) || !inTime(grading.published_at,prediction)) state.pending.add("计分版本尚未发布或未提供");
     const inspect = (name, candidates) => {
@@ -348,16 +419,17 @@
       grade:grade ?? "待核", probability, interval:null,
       sample:probability === null ? outcome.reason : outcome.layer + "，" + payload.window_days + " 日，k/n = " + row.k + "/" + row.n,
       action:state.pending.size ? "补证或待核" : score > 0 ? "待人工核验" : "仅关注",
-      general,special,merge,modelSeconds:null,
+      general,special,merge,modelSeconds:null,scoreLedger:[...state.ledger.values()],scoreBlockers:state.blockers,
       groups:[
         group("项目与处置", project),group("分析任务",task),group("原文与来源",content),
         group("冻结材料",snapshot),group("共享主张",{claims:payload.claims}),
-        group("计分审计",{规则版本:grading?.version,核验阈值:grading?.thresholds,采纳与排除:[...state.ledger.values()],待核:[...state.pending],合计分数:grade ? score : null}),
+        group("计分审计",{规则版本:grading?.version,核验阈值:grading?.thresholds,采纳与排除:[...state.ledger.values()],待核:[...state.pending],阻断码:state.blockers,合计分数:grade ? score : null}),
         group("概率校准",{预测时间:payload.prediction_at,观察窗:payload.window_days,参数版本:payload.calibration?.version,
           发布时间:payload.calibration?.published_at,匹配行:row,采用层级:outcome.layer,概率公式:"100 × (k + m × base) / (n + m)",
           区间:"导入契约未提供经验证区间",结果:probability === null ? outcome.reason : probability + "%"}),
       ]
     };
   }
-  window.PredictAdapter = Object.freeze({evaluate, adaptServiceResult, adaptPersistResult});
+  window.PredictAdapter = Object.freeze({evaluate, adaptServiceResult, adaptPersistResult,
+    isServiceEnvelope:input => serviceEnvelopeOf(input) !== null});
 })();

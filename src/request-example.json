@@ -1,18 +1,164 @@
 {
-  "url": "https://example.org/offline-demo/post-01",
-  "title": "主体甲发布活动说明（虚构）",
-  "content": "主体甲本次活动于十二月一日结束。本条为离线联调使用的虚构原文。",
-  "author": "演示作者",
-  "platform_hint": "演示社区",
-  "published_at": "2026-12-03T09:30:00+08:00",
-  "stats": {},
-  "subject_id": "demo-subject-001",
-  "project_id": "demo-project-001",
-  "background_info": "本条内容与主体资料均为虚构示例。",
-  "reference_files": [],
-  "options": {
-    "mode": "standard",
-    "response_level": "auto",
-    "gate": "auto"
+  "snapshot": {
+    "input": {
+      "url": "https://example.org/fixtures/post-a",
+      "title": "主体甲活动时间说明（虚构）",
+      "content": "主体甲公布了本次演示活动的截止时间。",
+      "author": "演示作者",
+      "platform_hint": "平台甲",
+      "published_at": "2026-06-01T10:00:00+08:00",
+      "stats": {
+        "like": 2,
+        "comment": 1
+      }
+    },
+    "subject_id": "example-subject-a",
+    "project_id": "example-project-a",
+    "background_info": "演示活动条款于当日发布。",
+    "reference_files": [
+      "tos://example-fixtures/terms-a.txt"
+    ],
+    "options": {
+      "mode": "standard",
+      "response_level": "auto",
+      "gate": "auto",
+      "event_lookup": false,
+      "web_search": false,
+      "credibility_down": 0.85,
+      "credibility_up": 1.1
+    },
+    "data": {
+      "prompt_version": "demo-rulebook-v1",
+      "platform_aliases": [
+        {
+          "alias_text": "平台甲",
+          "platform_code": "example-platform-a",
+          "platform_name": "平台甲",
+          "domains": [
+            "example.org"
+          ],
+          "status": "active"
+        }
+      ],
+      "subjects": [
+        {
+          "id": "example-subject-a",
+          "name": "主体甲",
+          "aliases": [],
+          "type": "组织"
+        }
+      ],
+      "entity_aliases": [],
+      "lexicon_entries": [],
+      "media_registry": [],
+      "rule_hits": [],
+      "delist_rate_params": [
+        {
+          "platform_id": "example-platform-a",
+          "content_grade": "低有",
+          "violation_type": "",
+          "prompt_version": "demo-rulebook-v1",
+          "base_rate": 0.25,
+          "prior_strength": 8,
+          "n": 16,
+          "k": 4,
+          "calibrated_rate": null
+        }
+      ],
+      "kernel": {
+        "key": "demo-kernel",
+        "version": "1",
+        "content": "按示例条款逐句核验并保留依据。",
+        "data_template_version": "demo-1"
+      },
+      "fragments": []
+    },
+    "biz_key": "example-snapshot-a",
+    "priority": "mid",
+    "callback_url": "https://example.org/fixtures/callback",
+    "submit": false
+  },
+  "flows": {
+    "strategy_id": "judge-smart",
+    "biz_key": "example-flow-b",
+    "priority": "low",
+    "payload_version": "1.0",
+    "payload": {
+      "payload_version": "1.0",
+      "input": {
+        "url": "https://example.org/fixtures/post-b",
+        "title": "主体甲活动时间说明（虚构）",
+        "content": "主体甲公布了本次演示活动的截止时间。",
+        "author": "演示作者",
+        "platform_hint": "平台甲",
+        "published_at": "2026-06-02T10:00:00+08:00",
+        "stats": {
+          "like": 2,
+          "comment": 1
+        }
+      },
+      "subject_id": "example-subject-b",
+      "project_id": "example-project-b",
+      "background_info": "演示活动条款于当日发布。",
+      "reference_files": [
+        "tos://example-fixtures/terms-b.txt"
+      ],
+      "options": {
+        "mode": "deep",
+        "response_level": "t1",
+        "gate": "auto",
+        "event_lookup": false,
+        "web_search": false,
+        "credibility_down": 0.85,
+        "credibility_up": 1.1
+      },
+      "data": {
+        "prompt_version": "demo-rulebook-v1",
+        "platform_aliases": [
+          {
+            "alias_text": "平台甲",
+            "platform_code": "example-platform-b",
+            "platform_name": "平台甲",
+            "domains": [
+              "example.org"
+            ],
+            "status": "active"
+          }
+        ],
+        "subjects": [
+          {
+            "id": "example-subject-b",
+            "name": "主体甲",
+            "aliases": [],
+            "type": "组织"
+          }
+        ],
+        "entity_aliases": [],
+        "lexicon_entries": [],
+        "media_registry": [],
+        "rule_hits": [],
+        "delist_rate_params": [
+          {
+            "platform_id": "example-platform-b",
+            "content_grade": "低有",
+            "violation_type": "",
+            "prompt_version": "demo-rulebook-v1",
+            "base_rate": 0.25,
+            "prior_strength": 8,
+            "n": 16,
+            "k": 4,
+            "calibrated_rate": null
+          }
+        ],
+        "kernel": {
+          "key": "demo-kernel",
+          "version": "1",
+          "content": "按示例条款逐句核验并保留依据。",
+          "data_template_version": "demo-1"
+        },
+        "fragments": []
+      }
+    },
+    "callback_url": "https://example.org/fixtures/callback"
   }
 }

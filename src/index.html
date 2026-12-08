@@ -14,6 +14,8 @@
 <details id="rawMore"><summary>来源、标题与观察窗</summary><div class="rawGrid">
 <label>原文链接（选填）<input id="rawUrl" autocomplete="off"></label><label>发布平台<input id="rawPlatform" placeholder="原帖平台"></label>
 <label>标题<input id="rawTitle" maxlength="1000"></label><label>发言账号<input id="rawAuthor" maxlength="200"></label>
+<label>原始来源<input id="rawOriginalSource" maxlength="200"></label><label>文中引用来源<input id="rawCitationSource" maxlength="200"></label>
+<label>当前发布账号的媒体层级<select id="rawMedia"><option value="unknown">待核</option><option value="ordinary">普通来源</option><option value="authoritative">权威媒体</option><option value="official">官方机构</option></select></label>
 <label>观察窗<select id="rawWindow"><option value="7">7 日</option><option value="30">30 日</option></select></label>
 <label>已有语音转写（ASR）<textarea id="rawAsr" rows="2" maxlength="20000"></textarea></label><label>已有图中文字（OCR）<textarea id="rawOcr" rows="2" maxlength="20000"></textarea></label><label>参考附件（仅记录文件名）<input type="file" multiple id="refs"><small id="retainedRefs"></small></label></div></details>
 <details><summary>演示范围与正式接口</summary><p>流程研判用手工输入的材料演示两路核验。正式研判设计包含采集、多模态处理、声纹归属、媒体库、图谱背景和结果落库回调。</p><p>「研判请求预览」生成线上字段格式的 JSON。「回包与快照」读取服务回包里的内容档、最终档、下架概率、区间及退化信息。「校准复算」按输入的参数行核算。三个入口均在本地运行。</p></details>

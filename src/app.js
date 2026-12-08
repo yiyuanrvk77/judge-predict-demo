@@ -13,7 +13,11 @@
   let running = false;
   const runInputs = new WeakMap();
   let retainedFileNames = [];
-  const rawIds = {url:"rawUrl",title:"rawTitle",body:"rawBody",subject:"rawSubject",author:"rawAuthor",source:"rawSource",platform:"rawPlatform",context:"rawEvidence",windowDays:"rawWindow",topic:"rawTopic",transcript:"rawAsr",ocr:"rawOcr"};
+  const percent = new Intl.NumberFormat("zh-CN",{maximumFractionDigits:2});
+  const formatPercent = value => percent.format(value)+"%";
+  const rawIds = {url:"rawUrl",title:"rawTitle",body:"rawBody",subject:"rawSubject",author:"rawAuthor",source:"rawSource",
+    originalSource:"rawOriginalSource",citationSource:"rawCitationSource",media:"rawMedia",platform:"rawPlatform",
+    context:"rawEvidence",windowDays:"rawWindow",topic:"rawTopic",transcript:"rawAsr",ocr:"rawOcr"};
   function el(tag, text, cls) {
     const node = document.createElement(tag);
     if (text !== undefined) node.textContent = text;
@@ -68,9 +72,11 @@
     byId("resultKind").textContent = record.kind === "历史研判" ? "虚构案例回放" : record.kind;
     byId("resultTitle").textContent = record.title;
     byId("resultMeta").textContent = [record.project,record.platform,record.id].filter(Boolean).join("  /  ");
+    const onlineResult = record.persistResult || record.snapshotResult;
     let probabilityTitle = "下架概率";
-    if (record.persistResult) {
-      probabilityTitle = record.illustrative ? "回包示例 · 下架概率" : "线上回包 · 下架概率";
+    if (onlineResult) {
+      probabilityTitle = record.snapshotResult ? (record.illustrative ? "T0 同步快照示例" : "T0 同步快照")+" · 下架概率" :
+        record.illustrative ? "回包示例 · 下架概率" : "线上回包 · 下架概率";
     } else if (record.serviceResult) {
       const source = record.illustrative ? "示例回包" : "服务回包";
       probabilityTitle = source + " · 下架概率（" + record.windowLabel + "）";
@@ -81,22 +87,25 @@
       probabilityTitle = (days ? days + " 日" : "") + "下架概率（演示参数）";
     }
     byId("probLabel").textContent = probabilityTitle;
-    byId("prob").textContent = Number.isFinite(record.probability) ? record.probability+"%" :
-      record.insufficient ? "证据不足" : record.persistResult ? "未出点值" : "未估计";
-    const rangeLabel = record.t0 && record.wide ? "T0 宽区间 " : record.serviceResult ? "Wilson 区间 " :
+    byId("prob").textContent = Number.isFinite(record.probability) ? formatPercent(record.probability) :
+      record.insufficient ? "证据不足" : onlineResult ? "未出点值" : "未估计";
+    const historicalRange = record.system?.interval?.method === "t0_distribution";
+    const rangeLabel = historicalRange ? "T0 历史档位全距 " : record.t0 && record.wide ? "T0 宽区间 " : record.serviceResult ? "Wilson 区间 " :
       record.kind === "历史研判" ? "演示区间 " : "估计区间 ";
-    byId("range").textContent = record.interval ? rangeLabel+record.interval.join("% – ")+"%" :
+    const sampleSize = historicalRange && Number.isFinite(record.system.interval.n) ? " · n="+record.system.interval.n : "";
+    byId("range").textContent = record.interval ? rangeLabel+record.interval.map(formatPercent).join("–")+sampleSize :
       record.insufficient ? "区间未出" : "区间未提供";
     byId("gradeLabel").textContent=record.serviceResult ? "服务内容档" : "演示档位";
-    byId("grade").textContent = record.grade || "未定档";
+    byId("grade").textContent = record.gradePlaceholder ? "未判档（D 级）" : record.grade || "未定档";
     byId("mappedFields").hidden=!record.serviceResult;
-    byId("mappedLabel").textContent = record.persistResult ? "平台分与最终档" : "平台分与展示档";
-    byId("mappedGrade").textContent=record.serviceResult ? (record.platformScore??"分值待补")+" · "+
-      (record.displayGrade??(record.persistResult ? "未定档" : "待映射")) : "";
+    byId("mappedLabel").textContent = record.snapshotResult ? "平台分" : record.persistResult ? "平台分与最终档" : "平台分与展示档";
+    byId("mappedGrade").textContent=record.serviceResult ? (record.platformScore??"未配置平台分")+" · "+
+      (record.displayGrade??(onlineResult ? "未定档" : "待映射")) : "";
+    if (record.snapshotResult) byId("mappedGrade").textContent = record.platformScore??"未配置平台分";
     byId("actionLabel").textContent = record.kind === "历史研判" ? "示例复核建议" : "建议动作";
     byId("action").textContent = record.action;
     byId("summary").textContent = record.summary;
-    byId("copy").textContent = record.persistResult ? "复制原始回包" : "复制 JSON";
+    byId("copy").textContent = onlineResult ? "复制原始回包" : "复制 JSON";
     byId("copyMsg").textContent = "";
     window.renderFlow(byId("flowTrace"),record);
     byId("editFlow").hidden = record.serviceResult || (!runInputs.has(record) && !record.url);
@@ -164,9 +173,26 @@
     status.textContent = text;
     status.className = error ? "error" : "msg";
   }
+  function jsonFilePicker(label, onRead, status) {
+    const file = el("input");
+    file.type = "file";
+    file.accept = ".json,application/json";
+    file.hidden = true;
+    file.onchange = async () => {
+      try {
+        const selected = file.files[0];
+        if (!selected) return;
+        if (selected.size > 3000000) throw new Error("请选择 3 MB 以内的 JSON 文件。");
+        onRead(await selected.text());
+        setStatus(status,"已读取 "+selected.name);
+      } catch (error) { setStatus(status,error.message,true); }
+      finally { file.value = ""; }
+    };
+    return [button(label,()=>file.click(),"secondary"),file];
+  }
   function snapshot(loadSample) {
     modal("导入回包或快照");
-    note(dialogBody,"粘贴单条 persist 回包、样例合集或离线快照。线上结论从 judgement.system 读取。");
+    note(dialogBody,"选择任务详情、独立回调、T0 同步快照或离线样例。可导入完整原件。");
     const editor = jsonEditor("回包或快照 JSON");
     const status = el("div",undefined,"msg");
     status.setAttribute("role","status");
@@ -181,8 +207,9 @@
       choices.replaceChildren();
       try {
         const payload = readJson(editor);
-        const examples = payload && !payload.judgement && Object.entries(payload)
-          .filter(([, entry]) => entry?.event === "judge_smart.completed" && entry.judgement?.system);
+        const isEnvelope = window.PredictAdapter.isServiceEnvelope;
+        const entries = payload && typeof payload === "object" && !isEnvelope(payload) ? Object.entries(payload) : [];
+        const examples = entries.filter(([,entry])=>isEnvelope(entry));
         if (examples?.length) {
           setStatus(status,"检测到 "+examples.length+" 条回包，请选择一条。");
           for (const [key, entry] of examples) {
@@ -198,31 +225,18 @@
     }
     editor.oninput = () => choices.replaceChildren();
     const fill = () => load(window.DemoExample,"已载入离线回放快照。");
-    const file = el("input");
-    file.type = "file";
-    file.accept = ".json,application/json";
-    file.hidden = true;
-    file.onchange = async () => {
-      try {
-        const selected = file.files[0];
-        if (!selected) return;
-        if (selected.size > 3000000) throw new Error("请选择 3 MB 以内的 JSON 文件。");
-        editor.value = await selected.text();
-        choices.replaceChildren();
-        setStatus(status,"已读取 "+selected.name);
-      } catch (error) { setStatus(status,error.message,true); }
-      finally { file.value = ""; }
-    };
     actions.append(button("查看结果",run,"primary"),
       button("正常回包",()=>load(window.ServiceExample.normal,"已载入正常回包示例。"),"secondary"),
       button("证据不足回包",()=>load(window.ServiceExample.insufficient,"已载入无点值及区间的回包示例。"),"secondary"),
-      button("离线快照",fill,"secondary"),button("选择 JSON 文件",()=>file.click(),"secondary"),file);
+      button("T0 同步快照",()=>load(window.ServiceExample.t0,"已载入 T0 历史档位全距示例。"),"secondary"),
+      button("离线快照",fill,"secondary"),
+      ...jsonFilePicker("选择 JSON 文件",value=>{editor.value=value;choices.replaceChildren();},status));
     dialogBody.append(editor,actions,status,choices);
     if (loadSample) fill();
   }
   function requestPreview() {
     modal("研判请求预览");
-    note(dialogBody,"编辑 JSON 后生成请求。可粘贴线上请求或使用正文别名 body，预览会输出 content。");
+    note(dialogBody,"可预览同步快照或异步终判请求。可导入已有 JSON，或选择示例。");
     const editor = jsonEditor("研判请求输入 JSON");
     const output = jsonEditor("校验后的请求 JSON");
     output.readOnly = true;
@@ -230,6 +244,13 @@
     const status = el("div",undefined,"msg");
     status.setAttribute("role","status");
     const actions = el("div",undefined,"dialogActions");
+    const endpoint = el("select",undefined,"searchInput");
+    endpoint.setAttribute("aria-label","请求入口");
+    for (const [value,label] of [["auto","自动识别入口"],["snapshot","同步快照 · judge-snapshot"],["flows","异步终判 · flows"]]) {
+      const option = el("option",label);
+      option.value = value;
+      endpoint.append(option);
+    }
     const copy = button("复制请求",async()=>{
       try {
         await navigator.clipboard.writeText(output.value);
@@ -242,22 +263,28 @@
     copy.hidden = true;
     const clear = () => { output.hidden = copy.hidden = true; output.value = ""; setStatus(status,""); };
     editor.oninput = clear;
+    endpoint.onchange = clear;
+    function loadExample(type) {
+      clear();
+      endpoint.value = type;
+      editor.value = jsonText(window.RequestExample[type]);
+    }
     actions.append(button("生成请求",()=>{
       clear();
       try {
-        output.value = jsonText(window.OnlineRequest.normalize(readJson(editor)));
+        const {request,notes,endpoint:chosen} = window.OnlineRequest.preview(readJson(editor),endpoint.value);
+        output.value = jsonText(request);
         output.hidden = copy.hidden = false;
-        setStatus(status,"请求校验通过，可复制 JSON。");
+        setStatus(status,["已生成"+(chosen==="snapshot"?"同步快照":"异步终判")+"请求。",...notes].join(" "));
       } catch (error) { setStatus(status,error.message,true); }
-    },"primary"),button("填入请求示例",()=>{
-      clear();
-      editor.value = jsonText(window.RequestExample);
-    },"secondary"),copy);
-    dialogBody.append(editor,actions,status,output);
+    },"primary"),button("快照请求示例",()=>loadExample("snapshot"),"secondary"),
+    button("终判请求示例",()=>loadExample("flows"),"secondary"),
+    ...jsonFilePicker("选择请求 JSON",value=>{clear();endpoint.value="auto";editor.value=value;},status),copy);
+    dialogBody.append(endpoint,editor,actions,status,output);
   }
   function calibrationPreview() {
     modal("下架概率校准复算");
-    note(dialogBody,"可按参数行复算，或核对回包的 Wilson 区间。复算基于最终点值和 n+m。导入的原始回包可另行查看。");
+    note(dialogBody,"选择冻结参数文件可复算当次结论。导入回包可核对 Wilson 区间，T0 同步快照保留历史档位全距。");
     const editor = jsonEditor("校准参数或回包 JSON");
     const results = jsonEditor("校准核对结果 JSON");
     results.readOnly = true;
@@ -273,17 +300,22 @@
     function calculate(method) {
       clear();
       try {
-        const result = window.JudgeOnlineCalibration[method](readJson(editor));
+        const input = readJson(editor);
+        const record = method === "auditResult" && window.PredictAdapter.isServiceEnvelope(input)
+          ? window.PredictAdapter.evaluate(input) : null;
+        const data = record && !record.snapshotResult ? record.system : input;
+        const result = window.JudgeOnlineCalibration[method](data);
         results.value = jsonText(result);
         results.hidden = false;
         if (method === "auditResult") {
           const messages = {matched:"点值与 Wilson 区间同源。", mismatch:"回包与复算口径有差异。",
-            insufficient:"证据不足，点值与区间均为 null。", t0:"T0 回包保留原始区间。",
+            insufficient:"证据不足，点值与区间均为 null。", t0:"T0 回包保留平台历史档位全距。",
             no_point:"回包未出点值或区间。", unverifiable:"缺少区间复算所需的字段。"};
           setStatus(status,messages[result.status],result.status === "mismatch");
         } else {
+          const frozen = result.parameter_source === "row_as_hit" ? "本次复算使用冻结参数行。" : "";
           setStatus(status,result.predicted_rate === null ? result.lookup.degrade_note :
-            "已复算点值与 Wilson 区间，命中层级 "+result.lookup.level+"。");
+            frozen+"已复算点值与 Wilson 区间，命中层级 "+result.lookup.level+"。");
         }
       } catch (error) { setStatus(status,error.message,true); }
     }
@@ -296,7 +328,8 @@
         rows:[{platform_id:"P01",content_grade:"中",violation_type:"",prompt_version:"",
           base_rate:0.32,prior_strength:30,n:90,k:40,calibrated_rate:null,source:"演示参数"}]
       }),"secondary"),
-      button("正常回包示例",()=>load(window.ServiceExample.normal),"secondary"));
+      button("正常回包示例",()=>load(window.ServiceExample.normal),"secondary"),
+      ...jsonFilePicker("选择参数或回包 JSON",value=>{clear();editor.value=value;},status));
     dialogBody.append(editor,actions,status,results);
   }
   function batch(){
@@ -331,7 +364,7 @@
     byId("formMsg").hidden=true;
   }
   function loadRaw(input){
-    const values={source:"unknown",topic:"general",windowDays:7,...input};
+    const values={source:"unknown",media:"unknown",topic:"general",windowDays:7,...input};
     for(const [name,id] of Object.entries(rawIds)) byId(id).value=values[name]??"";
     retainedFileNames=(input.referenceFiles || []).slice();
     byId("refs").value="";
